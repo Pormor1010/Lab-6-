@@ -14,7 +14,10 @@
 **วิธีที่ 1 (แนะนำ):** เปิดไฟล์ web/index.html ด้วยเบราว์เซอร์ (ดับเบิลคลิกได้เลย)  
 ไม่ต้องติดตั้ง server และไม่ต้องติดตั้ง library เพิ่ม
 
-**วิธีที่ 2 (ออนไลน์):** https://htmlpreview.github.io/?https://github.com/Pormor1010/Lab-6-/blob/main/web/index.html
+**วิธีที่ 2 (ออนไลน์ — GitHub Pages):** https://pormor1010.github.io/Lab-6-/  
+เปิดตรงหน้าแอป: https://pormor1010.github.io/Lab-6-/web/index.html
+
+**วิธีที่ 3 (สำรอง):** https://htmlpreview.github.io/?https://github.com/Pormor1010/Lab-6-/blob/main/web/index.html
 
 ## วิธีใช้งานบนเว็บ
 1. เลือกกรณี **EE01–EE09**
