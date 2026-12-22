@@ -1,135 +1,255 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="th">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 06 — FET Bias & Q-Point Analyzer</title>
+<title>Lab 06 — FET Bias &amp; Q-Point Analyzer</title>
 <style>
-:root{--paper:#f3f7fa;--ink:#17344b;--navy:#103658;--teal:#07766e;--tint:#eaf6f2;--line:#cedde7;--muted:#486275;--warm:#a65a2c;--shade:#f6fafc;--ok:#0d6b57;--bad:#8a3f1a}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 "Noto Sans Thai",Tahoma,Arial,sans-serif}
-header{background:var(--navy);border-bottom:5px solid #27ac9c;color:#fff;padding:24px 0}
-.wrap{max-width:1240px;margin:auto;padding:0 20px}header h1{margin:0 0 6px;font-size:1.7rem}header p{margin:0;color:#d3efec;font-size:.92rem}
-main{max-width:1240px;margin:auto;padding:18px}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 16px}
-h2{color:var(--navy);font-size:1.1rem;margin:0 0 12px}h3{color:var(--navy);font-size:.96rem;margin:14px 0 8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin:0 0 12px}
-label{display:block;font-weight:700;font-size:.84rem;color:var(--navy)}label span{display:block;font-weight:500;color:var(--muted);font-size:.76rem}
-input[type=number],select{width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff;color:var(--ink)}
-input:focus,select:focus{outline:3px solid var(--teal);outline-offset:1px}
-button{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
-button:hover{background:#065f59}.btn2{background:#eaf2f8;color:var(--navy);border:1px solid var(--line)}.btn2:hover{background:#dbeaf5}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
-.msg{font-size:.88rem;border-radius:7px;padding:10px 13px;margin:10px 0}.msg.ok{background:var(--tint);border-left:4px solid var(--teal);color:#0d4f49}
-.msg.err{background:#fff4ea;border-left:4px solid var(--warm);color:#74421e}.msg.warn{background:#fff8ef;border-left:4px solid #d08a45;color:#7a4a1f}
-.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
-.kpi div{background:var(--shade);border:1px solid var(--line);border-radius:8px;padding:10px 12px}.kpi b{display:block;font-size:1.2rem;color:var(--navy);font-variant-numeric:tabular-nums}.kpi small{color:var(--muted)}
-table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:#eaf2f8;color:var(--navy)}tr:nth-child(even) td{background:#f9fbfd}
-.badge{display:inline-block;padding:4px 11px;border-radius:999px;font-weight:700;font-size:.8rem}.badge.ok{background:#e2f3ef;color:#0d4f49;border:1px solid #9fd8ce}
-.badge.warn{background:#fff4ea;color:#8a4b20;border:1px solid #e8c3a3}.badge.bad{background:#fdeaea;color:#8a2222;border:1px solid #e3a9a9}
-.two{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.plots{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.plot{background:var(--shade);border:1px solid var(--line);border-radius:8px;padding:6px;overflow:auto}
-svg{display:block;width:100%;height:auto;min-width:320px}
-.hint{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
-code{background:#eaf0f5;border-radius:3px;padding:1px 4px;font-size:.88em}
-.mono{font-family:ui-monospace,Consolas,monospace;font-size:.86rem}.eq{background:#f6fafc;border:1px solid #dce7ee;border-radius:7px;padding:10px 12px;margin:8px 0}
-.statusline{margin-top:8px}.small{font-size:.82rem;color:var(--muted)}
-details{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fcfdff;margin-top:10px}summary{font-weight:700;color:var(--navy);cursor:pointer}
-ul.tight{margin:6px 0 0;padding-left:1.2em}ul.tight li{margin:2px 0}
-footer{max-width:1240px;margin:auto;padding:0 20px 24px;color:var(--muted);font-size:.8rem}
-@media(max-width:980px){.two,.plots{grid-template-columns:1fr}}
+:root{
+  --bg:#f3f6fa; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --brand:#0f766e; --brand2:#115e59; --brand-soft:#ecfdf5; --brand-line:#99f6e4;
+  --blue:#2563eb; --orange:#ea580c; --amber:#b45309; --amber-soft:#fffbeb;
+  --red:#b91c1c; --red-soft:#fef2f2; --radius:16px;
+  --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Leelawadee UI","Noto Sans Thai",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{background:linear-gradient(135deg,#0b1220 0%,#0f3d3a 60%,#0f766e 100%);color:#fff;padding:26px 0 24px}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header.top h1{margin:0;font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
+header.top p{margin:4px 0 0;color:#cbd5e1;font-size:.9rem}
+.chip{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-size:.76rem;font-weight:700;letter-spacing:.03em;color:#e2f5f1;white-space:nowrap}
+main{padding:22px 0 56px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.num{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--brand-soft);color:var(--brand2);align-items:center;justify-content:center;font-size:.78rem;font-weight:800;flex:0 0 auto}
+h2.sec-title,h3.sec-title{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:1rem;font-weight:800}
+h3.sec-title{font-size:.98rem}
+.sub{margin:0 0 12px;font-size:.82rem;color:var(--muted)}
+.mt{margin-top:18px}
+/* case picker */
+.case-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.case-btn{appearance:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 11px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;transition:.15s}
+.case-btn:hover{border-color:var(--brand-line);background:#f8fffe}
+.case-btn.active{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px rgba(15,118,110,.13)}
+.case-id{grid-row:span 2;font-weight:800;font-size:.9rem;color:var(--brand2);background:#fff;border:1px solid var(--brand-line);border-radius:8px;padding:3px 7px;font-variant-numeric:tabular-nums}
+.case-name{font-weight:700;font-size:.9rem;line-height:1.25}
+.case-dev{font-size:.72rem;color:var(--muted);line-height:1.25}
+/* layout */
+.main-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.plots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+@media(max-width:900px){.main-grid,.grid2,.plots{grid-template-columns:1fr}}
+@media(max-width:720px){.case-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.case-grid{grid-template-columns:1fr}}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.head-row h2.sec-title{margin:0}
+/* inputs */
+.inputs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:480px){.inputs-grid{grid-template-columns:1fr}}
+.field label{display:block;font-size:.78rem;font-weight:700;color:#334155;margin-bottom:4px}
+.field .hint{font-weight:400;color:var(--muted);font-size:.7rem}
+.inp{display:flex;align-items:stretch;border:1px solid #cbd5e1;border-radius:10px;background:#fff;overflow:hidden;transition:.15s}
+.inp:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,118,110,.15)}
+.inp input,.inp select{border:0;outline:0;width:100%;padding:9px 10px;font:inherit;font-variant-numeric:tabular-nums;background:transparent;color:var(--ink)}
+.inp .unit{padding:0 10px;font-size:.76rem;color:var(--muted);background:#f8fafc;display:flex;align-items:center;border-left:1px solid var(--line);white-space:nowrap}
+.note{margin:12px 0 0;font-size:.78rem;color:var(--muted);background:#f8fafc;border:1px dashed var(--line);border-radius:10px;padding:9px 11px}
+/* Q-point card */
+.status{display:flex;flex-direction:column;gap:2px;padding:11px 14px;border-radius:12px;border:1px solid;font-size:.85rem;margin-bottom:12px}
+.status .badge{font-weight:800;font-size:.76rem;letter-spacing:.04em;text-transform:uppercase}
+.status.ok{background:var(--brand-soft);border-color:#a7f3d0;color:#065f46}
+.status.warn{background:var(--amber-soft);border-color:#fde68a;color:#92400e}
+.status.err{background:var(--red-soft);border-color:#fecaca;color:#991b1b}
+.hero{background:linear-gradient(135deg,#0f766e,#0e7490);color:#fff;border-radius:14px;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.hero .lbl{font-size:.78rem;opacity:.88}
+.hero .val{font-size:2.05rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.hero .unit{font-size:.95rem;opacity:.92;margin-left:4px}
+.q-meta{font-size:.78rem;color:#d1fae5;text-align:right}
+.q-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media(max-width:520px){.q-grid{grid-template-columns:repeat(3,1fr)}}
+.q-cell{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.q-cell .l{font-size:.7rem;color:var(--muted);font-weight:700;letter-spacing:.02em}
+.q-cell .v{font-size:1.02rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.35;word-break:break-word}
+.q-cell .v small{font-size:.7rem;color:var(--muted);font-weight:600;margin-left:2px}
+/* fold (details) */
+details.fold{border:1px solid var(--line);border-radius:10px;margin-top:10px;background:#fcfdfe;overflow:hidden}
+details.fold>summary{cursor:pointer;padding:9px 12px;font-weight:700;font-size:.84rem;color:#334155;list-style:none;display:flex;align-items:center;gap:8px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:'▸';color:var(--brand);font-size:.8rem;transition:transform .15s}
+details.fold[open]>summary::before{transform:rotate(90deg)}
+.fold-body{padding:0 12px 12px;font-size:.85rem}
+.fold-body ul{list-style:none;margin:0;padding:0}
+.fold-body li{padding:6px 0;border-bottom:1px dashed var(--line);font-size:.83rem}
+.fold-body li:last-child{border-bottom:0}
+.ok-i{color:#059669;font-weight:800;margin-right:4px}
+.bad-i{color:#dc2626;font-weight:800;margin-right:4px}
+.eq div{padding:3px 0;font-family:"Cascadia Mono",Consolas,monospace;font-size:.8rem;color:#334155;word-break:break-word}
+pre.steps{margin:10px 12px 12px;padding:12px;background:#0f172a;color:#e2e8f0;border-radius:10px;font-size:.76rem;line-height:1.65;overflow:auto;max-height:340px;font-family:"Cascadia Mono",Consolas,monospace;white-space:pre}
+/* plots */
+.plot-card h3{margin:0 0 2px;font-size:.98rem;display:flex;align-items:center;gap:10px}
+.plot-card .sub{margin:0 0 8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.74rem;color:#475569;margin-bottom:4px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.legend i.dot{width:9px;height:9px;border-radius:50%}
+svg.plot{width:100%;height:auto;display:block}
+/* buttons */
+.btn{font:inherit;font-size:.82rem;font-weight:700;border-radius:10px;padding:8px 13px;cursor:pointer;border:1px solid transparent;transition:.15s;white-space:nowrap}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand2)}
+.btn.ghost{background:#fff;border-color:#cbd5e1;color:#334155}
+.btn.ghost:hover{border-color:var(--brand);color:var(--brand2)}
+.btn.sm{padding:5px 10px;font-size:.76rem;border-radius:8px}
+/* sweep */
+.sweep-controls{display:grid;grid-template-columns:1.4fr 1fr 1fr .8fr auto;gap:10px;align-items:end;margin-bottom:14px}
+@media(max-width:760px){.sweep-controls{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.sweep-controls{grid-template-columns:1fr}}
+.sweep-controls .btn{height:40px}
+/* tables */
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:330px;margin-top:12px}
+table.tbl{width:100%;border-collapse:collapse;font-size:.83rem;font-variant-numeric:tabular-nums}
+table.tbl th{position:sticky;top:0;background:#f1f5f9;text-align:left;padding:9px 10px;font-size:.74rem;color:#475569;font-weight:800;white-space:nowrap;z-index:1}
+table.tbl td{padding:8px 10px;border-top:1px solid var(--line);white-space:nowrap}
+table.tbl td.wrapcell{white-space:normal;min-width:180px;color:#475569}
+table.tbl tr:nth-child(even) td{background:#fbfdff}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.68rem;font-weight:800;letter-spacing:.02em}
+.pill.ok{background:#dcfce7;color:#166534}
+.pill.warn{background:#fef3c7;color:#92400e}
+.pill.err{background:#fee2e2;color:#991b1b}
+details.fold-card>summary{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:800;font-size:.95rem;list-style:none}
+details.fold-card>summary::-webkit-details-marker{display:none}
+details.fold-card>summary::after{content:'▾';margin-left:auto;color:var(--brand);font-size:.85rem}
+footer{color:var(--muted);font-size:.78rem;text-align:center;padding:0 20px 40px}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <h1>Lab 06 · FET Bias &amp; Q-Point Analyzer</h1>
-  <p>Engineering Electronics (DC) — JFET / d-MOSFET / e-MOSFET · Fixed / Self / Voltage-Divider / Drain-Feedback · EE01–EE09</p>
-</div></header>
-<main>
-  <section class="card">
-    <h2>1) เลือกกรณีศึกษา (EE01–EE09) และปรับพารามิเตอร์</h2>
-    <div class="row" style="margin-bottom:10px">
-      <label style="min-width:320px;flex:1">Case (Device + Bias)
-        <select id="caseSel"></select>
-      </label>
-      <button id="btnSolve" type="button">คำนวณ Q-point</button>
-      <button id="btnPreset" type="button" class="btn2">โหลดค่าตัวอย่าง</button>
-      <button id="btnSweep" type="button" class="btn2">กวาดค่า (Sensitivity)</button>
+<header class="top">
+  <div class="wrap brand-row">
+    <div>
+      <h1>FET Bias &amp; Q-Point Analyzer</h1>
+      <p>Lab 06 · วิเคราะห์จุดทำงาน DC ของ JFET / d-MOSFET / e-MOSFET · ครอบคลุม EE01–EE09</p>
     </div>
-    <p class="hint" id="caseDesc"></p>
-    <div class="grid" id="inputsGrid"></div>
-    <div id="inputNote" class="small"></div>
-  </section>
-
-  <div class="two">
-    <section class="card">
-      <h2>2) วงจรและพารามิเตอร์ที่ใช้คำนวณ</h2>
-      <div class="plot"><svg id="sch" viewBox="0 0 620 360" role="img" aria-label="schematic diagram"></svg></div>
-      <div class="eq mono" id="eqBox"></div>
-      <p class="small">สัญลักษณ์แบบย่อเพื่อสื่อ topology ของ DC bias (N-channel). ในอุดมคติ I<sub>G</sub>≈0 จึงไม่ทำให้เกิดตกคร่อมบน R<sub>G</sub> แต่ยังคงแสดง R<sub>G</sub> ตามวงจรที่เรียน.</p>
-    </section>
-
-    <section class="card">
-      <h2>3) ผลลัพธ์ Q-point (จาก Input ปัจจุบัน)</h2>
-      <div id="statusBox" class="msg ok">พร้อมคำนวณ</div>
-      <div class="kpi">
-        <div><b id="k_idq">-</b><small>I<sub>DQ</sub> (mA)</small></div>
-        <div><b id="k_vgsq">-</b><small>V<sub>GSQ</sub> (V)</small></div>
-        <div><b id="k_vdsq">-</b><small>V<sub>DSQ</sub> (V)</small></div>
-        <div><b id="k_vg">-</b><small>V<sub>G</sub> (V)</small></div>
-        <div><b id="k_vs">-</b><small>V<sub>S</sub> (V)</small></div>
-        <div><b id="k_vd">-</b><small>V<sub>D</sub> (V)</small></div>
-      </div>
-      <div id="checksBox"></div>
-      <details>
-        <summary>แสดงขั้นตอนสมการ (substitution)</summary>
-        <div id="stepsBox" class="mono small" style="margin-top:8px;white-space:pre-wrap"></div>
-      </details>
-    </section>
+    <span class="chip">ENG29 2121</span>
   </div>
+</header>
+
+<main class="wrap">
 
   <section class="card">
-    <h2>4) กราฟทางวิศวกรรม</h2>
-    <div class="plots">
-      <div>
-        <h3 style="margin-top:0">A. Transfer Characteristic + Bias Relation (หา I<sub>DQ</sub>, V<sub>GSQ</sub>)</h3>
-        <div class="plot"><svg id="plotTransfer" viewBox="0 0 680 430" aria-label="transfer plot"></svg></div>
-        <p class="small">แกน: <code>VGS (V)</code> แนวนอน, <code>ID (mA)</code> แนวตั้ง. จุด Q คือจุดตัดสมการอุปกรณ์กับสมการ bias.</p>
+    <h2 class="sec-title"><span class="num">1</span>เลือกกรณีศึกษา</h2>
+    <div id="caseGrid" class="case-grid"></div>
+    <p id="caseDesc" class="sub" style="margin:12px 0 0"></p>
+  </section>
+
+  <section class="main-grid">
+    <div class="card">
+      <div class="head-row">
+        <h2 class="sec-title"><span class="num">2</span>ค่าพารามิเตอร์</h2>
+        <button id="btnPreset" class="btn ghost sm" type="button" title="คืนค่าตัวอย่างของเคสนี้">↺ คืนค่าตัวอย่าง</button>
       </div>
-      <div>
-        <h3 style="margin-top:0">B. DC Drain Load Line + Q (ตรวจ V<sub>DSQ</sub>, I<sub>DQ</sub>)</h3>
-        <div class="plot"><svg id="plotLoad" viewBox="0 0 680 430" aria-label="load line plot"></svg></div>
-        <p class="small">แกน: <code>VDS (V)</code> แนวนอน, <code>ID (mA)</code> แนวตั้ง. เส้นโหลด: <code>ID = (VDD - VDS)/(RD+RS)</code>.</p>
+      <div id="inputsGrid" class="inputs-grid"></div>
+      <p id="inputNote" class="note"></p>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title"><span class="num">3</span>จุดทำงาน Q-Point</h2>
+      <div id="statusBox" class="status ok"></div>
+      <div class="hero">
+        <div>
+          <div class="lbl">กระแสเดรนที่จุด Q — I<sub>DQ</sub></div>
+          <div><span class="val" id="k_idq">—</span><span class="unit">mA</span></div>
+        </div>
+        <div class="q-meta" id="qMeta"></div>
       </div>
+      <div class="q-grid">
+        <div class="q-cell"><div class="l">V<sub>GSQ</sub></div><div class="v"><span id="k_vgsq">—</span><small>V</small></div></div>
+        <div class="q-cell"><div class="l">V<sub>DSQ</sub></div><div class="v"><span id="k_vdsq">—</span><small>V</small></div></div>
+        <div class="q-cell"><div class="l">V<sub>G</sub></div><div class="v"><span id="k_vg">—</span><small>V</small></div></div>
+        <div class="q-cell"><div class="l">V<sub>S</sub></div><div class="v"><span id="k_vs">—</span><small>V</small></div></div>
+        <div class="q-cell"><div class="l">V<sub>D</sub></div><div class="v"><span id="k_vd">—</span><small>V</small></div></div>
+      </div>
+      <details class="fold">
+        <summary>ตรวจสอบเงื่อนไขโมเดล (Model / Region checks)</summary>
+        <div id="checksBox" class="fold-body"></div>
+      </details>
     </div>
   </section>
 
-  <section class="card">
-    <h2>5) Parameter Study / Model Validity (ER-04, ER-06)</h2>
-    <div class="row">
-      <label style="min-width:240px">พารามิเตอร์ที่ต้องการกวาดค่า
-        <select id="sweepParam"></select>
-      </label>
-      <label>ค่าต่ำสุด <input id="sweepMin" type="number" step="0.1"></label>
-      <label>ค่าสูงสุด <input id="sweepMax" type="number" step="0.1"></label>
-      <label>จำนวนจุด <input id="sweepN" type="number" step="1" value="7" min="3" max="21"></label>
-      <button id="btnRunSweep" type="button" class="btn2">คำนวณตาราง</button>
+  <section class="plots">
+    <div class="card plot-card">
+      <h3><span class="num">4</span>Transfer Characteristic + เส้น Bias</h3>
+      <p class="sub">จุดตัดของเส้นอุปกรณ์กับเส้นความสัมพันธ์ Bias คือ Q-point (V<sub>GSQ</sub>, I<sub>DQ</sub>)</p>
+      <div class="legend">
+        <span><i style="background:#0f766e"></i>เส้นอุปกรณ์</span>
+        <span><i style="background:#ea580c"></i>เส้น Bias</span>
+        <span><i class="dot" style="background:#0f172a"></i>Q-point</span>
+      </div>
+      <svg id="plotTransfer" class="plot" viewBox="0 0 680 420" role="img" aria-label="Transfer characteristic and bias line"></svg>
     </div>
-    <p class="hint">ใช้แสดงว่าเมื่อเปลี่ยนค่า (เช่น R<sub>S</sub>, VG, V<sub>T</sub>, VDD) แล้ว Q/กราฟเปลี่ยนตามหลักการ และใช้แสดงกรณี cutoff/region ไม่ผ่านได้.</p>
-    <div style="overflow:auto"><table id="sweepTable"><thead><tr><th>ค่า</th><th>IDQ (mA)</th><th>VGSQ (V)</th><th>VDSQ (V)</th><th>Status</th><th>หมายเหตุ</th></tr></thead><tbody></tbody></table></div>
+    <div class="card plot-card">
+      <h3><span class="num">5</span>DC Drain Load Line</h3>
+      <p class="sub">Q-point (V<sub>DSQ</sub>, I<sub>DQ</sub>) อยู่บนเส้นโหลด ID = (VDD − VDS) / (RD + RS)</p>
+      <div class="legend">
+        <span><i style="background:#2563eb"></i>DC Load Line</span>
+        <span><i style="background:#d97706"></i>ขอบ Saturation</span>
+        <span><i class="dot" style="background:#0f172a"></i>Q-point</span>
+      </div>
+      <svg id="plotLoad" class="plot" viewBox="0 0 680 420" role="img" aria-label="DC load line and Q point"></svg>
+    </div>
   </section>
 
-  <section class="card">
-    <h2>6) ชุดอ้างอิงตรวจสอบ (จากโจทย์ Lab 06)</h2>
-    <p class="hint">กด "โหลดค่า" เพื่อเติมค่าตัวอย่าง. ระบบต้องรองรับ EE01–EE09 ได้ครบ (EE01/EE05 สามารถเลือกค่าเหมาะสมเองและอธิบายได้).</p>
-    <div style="overflow:auto"><table id="refTable"><thead><tr><th>Case</th><th>วงจร</th><th>ค่าทดลอง</th><th>สิ่งที่ควรตรวจ</th><th></th></tr></thead><tbody></tbody></table></div>
+  <section class="grid2">
+    <div class="card">
+      <h3 class="sec-title"><span class="num">6</span>วงจรโดยย่อ (Schematic)</h3>
+      <p class="sub">แผนภาพตาม topology ของเคสที่เลือก — ค่าที่แสดงเป็นค่าจาก input ปัจจุบัน</p>
+      <svg id="sch" class="plot" viewBox="0 0 620 360" role="img" aria-label="Circuit schematic"></svg>
+    </div>
+    <div class="card">
+      <h3 class="sec-title"><span class="num">7</span>สมการและการคำนวณ</h3>
+      <details class="fold" open>
+        <summary>สมการที่ใช้</summary>
+        <div id="eqBox" class="fold-body eq"></div>
+      </details>
+      <details class="fold">
+        <summary>ขั้นตอนการแทนค่า</summary>
+        <pre id="stepsBox" class="steps"></pre>
+      </details>
+    </div>
   </section>
+
+  <section class="card mt">
+    <h3 class="sec-title"><span class="num">8</span>Parameter Study (ความไวของ Q-point)</h3>
+    <p class="sub">เลือกพารามิเตอร์และช่วงค่า ระบบจะคำนวณ Q-point ใหม่ทุกจุด แล้ววาดกราฟ I<sub>DQ</sub> เทียบกับค่านั้น — ปรับค่าในช่องพารามิเตอร์ด้านบนแล้วตาราง/กราฟจะอัปเดตตาม</p>
+    <div class="sweep-controls">
+      <div class="field"><label for="sweepParam">พารามิเตอร์</label><div class="inp"><select id="sweepParam"></select></div></div>
+      <div class="field"><label for="sweepMin">ค่าเริ่มต้น</label><div class="inp"><input id="sweepMin" type="number" step="any" inputmode="decimal"></div></div>
+      <div class="field"><label for="sweepMax">ค่าสุดท้าย</label><div class="inp"><input id="sweepMax" type="number" step="any" inputmode="decimal"></div></div>
+      <div class="field"><label for="sweepN">จำนวนจุด</label><div class="inp"><input id="sweepN" type="number" value="7" min="3" max="21" step="1"></div></div>
+      <button id="btnRunSweep" class="btn primary" type="button">กวาดค่า</button>
+    </div>
+    <svg id="sweepChart" class="plot" viewBox="0 0 680 250" role="img" aria-label="Sensitivity chart"></svg>
+    <div class="table-wrap">
+      <table id="sweepTable" class="tbl">
+        <thead><tr><th>ค่าที่กวาด</th><th>IDQ (mA)</th><th>VGSQ (V)</th><th>VDSQ (V)</th><th>สถานะ</th><th>หมายเหตุ</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="card fold-card mt">
+    <summary><span class="num">9</span>ตารางค่าตัวอย่างอ้างอิง EE01–EE09</summary>
+    <div class="table-wrap">
+      <table id="refTable" class="tbl">
+        <thead><tr><th>Case</th><th>ชนิด</th><th>ค่าตัวอย่าง</th><th>จุดที่ควรตรวจ</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </details>
+
 </main>
-<footer>
-  <p>Lab 06 ENG29 2121 — FET Bias &amp; Q-Point Analyzer (ต่อยอดจาก Lab 5 repo). หน่วย: V, kΩ, mA, K=mA/V². แบบจำลอง DC ideal (N-channel) พร้อมตรวจช่วงการใช้งานของโมเดล.</p>
-</footer>
+<footer>โมเดล DC แบบอุดมคติ (Shockley / square-law) เพื่อการเรียนรู้เชิงวิเคราะห์ — ไม่ใช่ SPICE simulation</footer>
 <script>
 'use strict';
+
 const CASES = {
   EE01:{device:'jfet',bias:'fixed',label:'JFET Fixed Bias',desc:'กำหนด VGS จาก Gate Bias โดย source อ้างกราวด์ (VGS=VG).'},
   EE02:{device:'jfet',bias:'self',label:'JFET Self-Bias',desc:'Gate อ้างกราวด์ผ่าน RG และใช้ RS ทำให้ VGS = -ID*RS.'},
@@ -165,83 +285,8 @@ const REF_ROWS = [
   ['EE08','e-MOSFET Divider','VDD=15, RD=2, RS=0.5, R1=200, R2=100, VT=2, K=0.5','สมการและ Q สอดคล้องกับ VG และ RS','EE08'],
   ['EE09','e-MOSFET Drain Feedback','VDD=12, RD=2, RS=0, RG=10M, VT=2, K=1, gate ต่อ drain ผ่าน RG','VG≈VD และได้ Q จาก square-law ร่วมกับ feedback line','EE09']
 ];
-
 function fmt(x,d=4){ if(x===null||x===undefined||!Number.isFinite(x)) return '-'; const s=Number(x).toFixed(d); return s.replace(/\.?0+$/,''); }
-function byId(id){ return document.getElementById(id); }
-function val(id){ const el=byId(id); if(!el) return NaN; const v=parseFloat(el.value); return v; }
-function setVal(id,v){ const el=byId(id); if(el && Number.isFinite(v)) el.value = String(v); }
-function isShockley(device){ return device==='jfet' || device==='dmos'; }
-function buildCaseSelect(){
-  const sel = byId('caseSel');
-  sel.innerHTML = '';
-  Object.keys(CASES).forEach(k=>{
-    const c = CASES[k];
-    const o=document.createElement('option');
-    o.value=k; o.textContent = `${k} — ${c.label}`;
-    sel.appendChild(o);
-  });
-  sel.value='EE02';
-}
 
-function field(id,label,unit,step='any',hint=''){
-  return `<label>${label} <span>${unit}${hint?(' · '+hint):''}</span><input id="${id}" type="number" step="${step}" value=""></label>`;
-}
-
-function renderInputs(){
-  const caseId = byId('caseSel').value;
-  const c = CASES[caseId];
-  const g = byId('inputsGrid');
-  byId('caseDesc').innerHTML = `<b>${caseId}</b>: ${c.label} — ${c.desc}`;
-  let html = '';
-  html += field('in_vdd','VDD','V',0.1);
-  html += field('in_rd','RD','kΩ',0.1);
-  html += field('in_rs','RS','kΩ',0.1,'0 ได้ถ้าไม่มี source resistor');
-  if(c.bias==='divider'){
-    html += field('in_r1','R1','kΩ',1,'ต่อจาก VDD ลง gate');
-    html += field('in_r2','R2','kΩ',1,'ต่อจาก gate ลงกราวด์');
-  }
-  if(c.bias==='fixed'){
-    html += field('in_vg','VG (Gate bias)','V',0.1,'แรงดันที่ขา gate เทียบกราวด์');
-    html += field('in_rg','RG','kΩ',1,'แสดงในวงจร (I_G≈0)');
-  }
-  if(c.bias==='self' || c.bias==='feedback'){
-    html += field('in_rg','RG','kΩ',1,'gate resistor / feedback resistor (I_G≈0)');
-  }
-  if(isShockley(c.device)){
-    html += field('in_idss','IDSS','mA',0.1,'กระแส drain เมื่อ VGS=0');
-    html += field('in_vp','VP = VGS(off)','V',0.1,'N-channel ใช้ค่าลบ เช่น -4');
-    byId('inputNote').innerHTML = 'โมเดลอุปกรณ์: <b>Shockley</b> ID = IDSS(1 - VGS/VP)². เงื่อนไขใช้งาน: JFET ต้องไม่ใช้ VGS>0; d-MOSFET ใช้ VGS บวกได้. Saturation (สมมติฐาน): VDS ≥ VGS - VP.';
-  } else {
-    html += field('in_vt','VT (VGS(th))','V',0.1,'threshold voltage (>0)');
-    html += field('in_k','K','mA/V²',0.01,'gain factor');
-    byId('inputNote').innerHTML = 'โมเดลอุปกรณ์: <b>e-MOSFET square-law</b> ID = K(VGS-VT)² เมื่อ VGS>VT, และ Cutoff เมื่อ VGS≤VT. Saturation (สมมติฐาน): VDS ≥ VGS - VT.';
-  }
-  g.innerHTML = html;
-  loadPreset(caseId);
-  renderSweepParamOptions();
-}
-
-function loadPreset(caseId){
-  const p = PRESETS[caseId] || {};
-  for(const [k,v] of Object.entries(p)){
-    setVal('in_'+k, v);
-  }
-  // defaults for optional
-  const c = CASES[caseId];
-  if(c.bias==='self' && !byId('in_rg').value) setVal('in_rg',1000);
-  if(c.bias==='feedback' && !byId('in_rg').value) setVal('in_rg',10000);
-  if(c.bias==='fixed' && !byId('in_rg').value) setVal('in_rg',1000);
-}
-
-function readParams(){
-  const caseId = byId('caseSel').value;
-  const c = CASES[caseId];
-  const p = {vdd:val('in_vdd'), rd:val('in_rd'), rs:val('in_rs'), rg:val('in_rg'), r1:val('in_r1'), r2:val('in_r2'), vg:val('in_vg'), idss:val('in_idss'), vp:val('in_vp'), vt:val('in_vt'), k:val('in_k')};
-  // normalize irrelevant
-  if(c.bias!=='divider'){ p.r1=NaN; p.r2=NaN; }
-  if(c.bias!=='fixed'){ /* vg may be irrelevant */ }
-  return p;
-}
 /* ---------- Solver (JS port, matches src/fet_model.py) ---------- */
 function validateCommon(p){
   if(!Number.isFinite(p.vdd) || p.vdd<=0) return 'VDD ต้องมากกว่า 0 V (Input Invalid)';
@@ -398,96 +443,7 @@ function solveCase(caseId,p){
   if(isShockley(c.device)) return solveShockleyCase(caseId,p);
   return solveEmosCase(caseId,p);
 }
-/* ---------- UI rendering ---------- */
-function statusClass(status){ if(status==='VALID_SATURATION_Q_POINT') return 'ok'; if(status==='CUTOFF' || status==='OPERATING_REGION_NOT_SATURATED' || status==='NO_PHYSICAL_ROOT') return 'warn'; return 'err'; }
-function badgeHtml(status){ const cls=status==='VALID_SATURATION_Q_POINT'?'ok':(status==='INPUT_INVALID'?'bad':'warn'); const label=status.replaceAll('_',' '); return `<span class="badge ${cls}">${label}</span>`; }
 
-function renderResult(r){
-  const box=byId('statusBox');
-  box.className = 'msg ' + statusClass(r.status);
-  box.innerHTML = `${badgeHtml(r.status)} <div style="margin-top:6px">${r.message || ''}</div>`;
-
-  const qp=r.q_point || {};
-  byId('k_idq').textContent = qp.IDQ_mA!=null?fmt(qp.IDQ_mA,5):'-';
-  byId('k_vgsq').textContent = qp.VGSQ_V!=null?fmt(qp.VGSQ_V,5):'-';
-  byId('k_vdsq').textContent = qp.VDS_V!=null?fmt(qp.VDS_V,5):'-';
-  byId('k_vg').textContent = qp.VG_V!=null?fmt(qp.VG_V,5):'-';
-  byId('k_vs').textContent = qp.VS_V!=null?fmt(qp.VS_V,5):'-';
-  byId('k_vd').textContent = qp.VD_V!=null?fmt(qp.VD_V,5):'-';
-
-  renderChecks(r);
-  renderEquations(r);
-  renderSteps(r);
-  drawSchematic(r);
-  drawTransferPlot(r);
-  drawLoadPlot(r);
-}
-
-function renderChecks(r){
-  const c=r.checks||{}; const lines=[];
-  if(r.device==='jfet' || r.device==='dmos'){
-    if('in_shockley_active_range' in c) lines.push([c.in_shockley_active_range, `ช่วงใช้งาน Shockley: ${c.in_shockley_active_range?'ผ่าน':'ไม่ผ่าน'} (VGS ${r.device==='jfet'?'> VP และ ≤ 0':'สัมพันธ์กับ VP ตามโมเดล'})`]);
-    if('saturation_VDS_ge_VGS_minus_VP' in c) lines.push([c.saturation_VDS_ge_VGS_minus_VP, `Saturation: VDS ≥ VGS-VP ? ${c.saturation_VDS_ge_VGS_minus_VP?'ผ่าน':'ไม่ผ่าน'} (limit = ${fmt(c.saturation_limit_V,5)} V)`]);
-  } else {
-    if('above_threshold' in c) lines.push([c.above_threshold, `เงื่อนไขเปิดอุปกรณ์: VGS > VT ? ${c.above_threshold?'ผ่าน (ON)':'ไม่ผ่าน (Cutoff)'}`]);
-    if('saturation_VDS_ge_VGS_minus_VT' in c) lines.push([c.saturation_VDS_ge_VGS_minus_VT, `Saturation: VDS ≥ VGS-VT ? ${c.saturation_VDS_ge_VGS_minus_VT?'ผ่าน':'ไม่ผ่าน'} (limit = ${fmt(c.saturation_limit_V,5)} V)`]);
-  }
-  if('vds_non_negative' in c) lines.push([c.vds_non_negative, `VDS ไม่ติดลบ: ${c.vds_non_negative?'ผ่าน':'ไม่ผ่าน'}`]);
-  if('id_non_negative' in c) lines.push([c.id_non_negative, `ID ไม่ติดลบ: ${c.id_non_negative?'ผ่าน':'ไม่ผ่าน'}`]);
-  const html = lines.length? `<ul class="tight">${lines.map(([ok,t])=>`<li>${ok?'✅':'⚠️'} ${t}</li>`).join('')}</ul>` : '<span class="small">ไม่มีการตรวจเพิ่มเติม</span>';
-  byId('checksBox').innerHTML = `<div class="small"><b>Model/Region checks</b></div>${html}`;
-}
-
-function renderEquations(r){
-  const c=CASES[r.case_id]; if(!c){ byId('eqBox').textContent=''; return; }
-  let devEq = isShockley(c.device)
-    ? 'Device (Shockley): ID = IDSS * (1 - VGS/VP)^2'
-    : 'Device (e-MOSFET): ID = K * (VGS - VT)^2  (เมื่อ VGS > VT),  Cutoff เมื่อ VGS <= VT';
-  let biasEq='';
-  if(c.bias==='fixed') biasEq='Bias: VGS = VG (source grounded, RS อาจเป็น 0)';
-  if(c.bias==='self') biasEq='Bias: VG≈0, VS=ID*RS, VGS = VG-VS = -ID*RS';
-  if(c.bias==='divider') biasEq='Bias: VG = VDD*R2/(R1+R2), VS=ID*RS, VGS = VG-ID*RS';
-  if(c.bias==='feedback') biasEq='Bias (drain-to-gate feedback): IG≈0 => VG=VD, VS=ID*RS, VGS = VG-VS = VDD - ID*(RD+RS)';
-  const loadEq='Load line: VDS = VDD - ID*(RD + RS)  =>  ID = (VDD - VDS)/(RD + RS)';
-  byId('eqBox').innerHTML = `<div><b>${r.case_id}</b> ${r.case_label||''}</div><div>${devEq}</div><div>${biasEq}</div><div>${loadEq}</div>`;
-}
-function renderSteps(r){
-  const qp=r.q_point; const p=r.inputs||{}; const c=CASES[r.case_id];
-  if(!qp || !c){ byId('stepsBox').textContent = r.message || 'ไม่มีผลลัพธ์'; return; }
-  const lines=[];
-  lines.push(`Case: ${r.case_id} (${r.case_label})`);
-  lines.push(`Status: ${r.status}`);
-  lines.push('');
-  if(isShockley(c.device)){
-    lines.push(`Given: VDD=${fmt(p.vdd)} V, RD=${fmt(p.rd)} kΩ, RS=${fmt(p.rs)} kΩ, IDSS=${fmt(p.idss)} mA, VP=${fmt(p.vp)} V`);
-  } else {
-    lines.push(`Given: VDD=${fmt(p.vdd)} V, RD=${fmt(p.rd)} kΩ, RS=${fmt(p.rs)} kΩ, VT=${fmt(p.vt)} V, K=${fmt(p.k)} mA/V²`);
-  }
-  if(c.bias==='fixed') lines.push(`Fixed bias: VG=${fmt(p.vg)} V, VGS = VG - ID*RS`);
-  if(c.bias==='self') lines.push(`Self-bias: VG = 0 V (ผ่าน RG), VGS = -ID*RS`);
-  if(c.bias==='divider') lines.push(`Divider: VG = VDD*R2/(R1+R2) = ${fmt(p.vdd)}*${fmt(p.r2)}/(${fmt(p.r1)}+${fmt(p.r2)}) = ${fmt(qp.VG_V)} V`);
-  if(c.bias==='feedback') lines.push(`Drain-feedback: gate ต่อ drain ผ่าน RG (IG≈0) => VG=VD, VS=ID*RS, VGS = VG-VS = VDD - ID*(RD+RS)`);
-
-  lines.push('');
-  if(isShockley(c.device)){
-    lines.push(`Device: ID = IDSS*(1 - VGS/VP)^2 = ${fmt(p.idss)}*(1 - VGS/(${fmt(p.vp)}))^2`);
-  } else {
-    lines.push(`Device: ID = K*(VGS-VT)^2 = ${fmt(p.k)}*(VGS-${fmt(p.vt)})^2  (ถ้า VGS>VT)`);
-  }
-  if(c.bias==='feedback') lines.push(`Bias relation: VGS = VDD - ID*RD = ${fmt(p.vdd)} - ID*${fmt(p.rd)}`);
-  else lines.push(`Bias relation: VGS = VG - ID*RS = ${fmt(qp.VG_V)} - ID*${fmt(p.rs)}`);
-  lines.push('');
-  lines.push(`Result: IDQ = ${fmt(qp.IDQ_mA,6)} mA`);
-  lines.push(`        VGSQ = ${fmt(qp.VGSQ_V,6)} V`);
-  lines.push(`        VS   = IDQ*RS = ${fmt(qp.IDQ_mA,6)}*${fmt(p.rs)} = ${fmt(qp.VS_V,6)} V`);
-  lines.push(`        VD   = VDD-IDQ*RD = ${fmt(p.vdd)} - ${fmt(qp.IDQ_mA,6)}*${fmt(p.rd)} = ${fmt(qp.VD_V,6)} V`);
-  lines.push(`        VDSQ = VD-VS = ${fmt(qp.VDS_V,6)} V (หรือ VDD-IDQ*(RD+RS))`);
-  if(isShockley(c.device)) lines.push(`Check saturation: VGS-VP = ${fmt(qp.VGSQ_V,6)} - (${fmt(p.vp)}) = ${fmt(qp.VGSQ_V-p.vp,6)} V => ต้องมี VDS >= ${fmt(qp.VGSQ_V-p.vp,6)} V`);
-  else lines.push(`Check saturation: VGS-VT = ${fmt(qp.VGSQ_V,6)} - (${fmt(p.vt)}) = ${fmt(qp.VGSQ_V-p.vt,6)} V => ต้องมี VDS >= ${fmt(qp.VGSQ_V-p.vt,6)} V`);
-  lines.push('');
-  lines.push(`Note: ${r.message}`);
-  byId('stepsBox').textContent = lines.join('\n');
-}
 /* ---------- SVG helpers ---------- */
 const NS='http://www.w3.org/2000/svg';
 function svgEl(name,attrs,parent){ const e=document.createElementNS(NS,name); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
@@ -631,326 +587,482 @@ function drawSchematic(r){
   svgEl('rect',{x:10,y:H-34,width:600,height:26,rx:6,fill:'#f3f8fb',stroke:'#d7e5ee'},svg);
   txt(18,H-16,ann,{'font-size':12,'font-weight':700,fill:'#103658'},svg);
 }
-function niceMax(v){
-  if(!Number.isFinite(v) || v<=0) return 1;
-  const pow=Math.pow(10, Math.floor(Math.log10(v)));
-  const n=v/pow;
-  let m=1;
-  if(n<=1) m=1; else if(n<=1.5) m=1.5; else if(n<=2) m=2; else if(n<=3) m=3; else if(n<=4) m=4; else if(n<=5) m=5; else if(n<=8) m=8; else m=10;
-  return m*pow;
+
+
+/* ================= UI: helpers & state ================= */
+const DEVICE_NAME = {jfet:'N-JFET', dmos:'d-MOSFET', emos:'e-MOSFET'};
+const BIAS_NAME = {fixed:'Fixed Bias', self:'Self-Bias', divider:'Voltage-Divider Bias', feedback:'Drain-Feedback Bias'};
+const STATUS_VIEW = {
+  VALID_SATURATION_Q_POINT:{cls:'ok', label:'VALID · Saturation Q-point'},
+  CUTOFF:{cls:'warn', label:'CUTOFF'},
+  OPERATING_REGION_NOT_SATURATED:{cls:'warn', label:'ไม่อยู่ใน Saturation'},
+  INPUT_INVALID:{cls:'err', label:'INPUT INVALID'},
+  NO_PHYSICAL_ROOT:{cls:'err', label:'NO PHYSICAL ROOT'}
+};
+let currentCase = 'EE02';
+
+function isShockley(device){ return device==='jfet' || device==='dmos'; }
+function byId(id){ return document.getElementById(id); }
+function val(id){ const el=byId(id); if(!el) return NaN; return parseFloat(el.value); }
+function setVal(id,v){ const el=byId(id); if(el && Number.isFinite(v)) el.value = String(v); }
+function esc(s){ return String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ================= case picker ================= */
+function buildCaseButtons(){
+  const wrap = byId('caseGrid'); wrap.innerHTML='';
+  Object.keys(CASES).forEach(k=>{
+    const c = CASES[k];
+    const dev = DEVICE_NAME[c.device];
+    const bias = c.label.replace(dev+' ','').replace('N-JFET ','');
+    const b = document.createElement('button');
+    b.type='button'; b.className='case-btn'; b.dataset.case=k;
+    b.innerHTML = `<span class="case-id">${k}</span><span class="case-name">${esc(bias)}</span><span class="case-dev">${dev}</span>`;
+    b.addEventListener('click', ()=> selectCase(k));
+    wrap.appendChild(b);
+  });
 }
-function linTicks(min,max,count){
-  if(max===min){ max=min+1; }
-  const span=max-min; const step=niceMax(span/count); const start=Math.ceil(min/step)*step; const ticks=[];
-  for(let t=start; t<=max+step*0.001; t+=step) ticks.push(+t.toFixed(10));
-  return {ticks, min: Math.min(min,0), max: Math.max(max, ticks.length?ticks[ticks.length-1]:max), step};
+function selectCase(k){
+  currentCase = k;
+  document.querySelectorAll('.case-btn').forEach(b=>b.classList.toggle('active', b.dataset.case===k));
+  renderInputs(k);
+  solveAndRender();
 }
-function setupPlot(svg, xMin,xMax,yMin,yMax,xLabel,yLabel,title){
+
+/* ================= inputs ================= */
+function fieldHtml(key,label,unit,step,hint){
+  return `<div class="field"><label for="in_${key}">${label}${hint?` <span class="hint">· ${hint}</span>`:''}</label>`+
+         `<div class="inp"><input id="in_${key}" type="number" step="${step||'any'}" inputmode="decimal" autocomplete="off"><span class="unit">${unit}</span></div></div>`;
+}
+function renderInputs(caseId){
+  const c = CASES[caseId];
+  byId('caseDesc').innerHTML = `<b>${caseId}</b> · ${esc(c.label)} — ${esc(c.desc)}`;
+  let html = '';
+  html += fieldHtml('vdd','VDD','V','0.1');
+  html += fieldHtml('rd','RD','kΩ','0.1');
+  html += fieldHtml('rs','RS','kΩ','0.1','ใส่ 0 ได้ถ้าไม่มีตัวต้านทาน source');
+  if(c.bias==='divider'){
+    html += fieldHtml('r1','R1','kΩ','1','ตัวต้านทานจาก VDD ไป gate');
+    html += fieldHtml('r2','R2','kΩ','1','ตัวต้านทานจาก gate ลงกราวด์');
+  }
+  if(c.bias==='fixed'){
+    html += fieldHtml('vg','VG','V','0.1','แรงดัน bias ที่ gate');
+    html += fieldHtml('rg','RG','kΩ','1','มีผลต่อ DC น้อยมาก (I_G≈0)');
+  }
+  if(c.bias==='self' || c.bias==='feedback'){
+    const h = c.bias==='feedback' ? 'ตัวต้านทาน feedback จาก drain ไป gate (I_G≈0)' : 'ตัวต้านทาน gate ลงกราวด์ (I_G≈0)';
+    html += fieldHtml('rg','RG','kΩ','1',h);
+  }
+  if(isShockley(c.device)){
+    html += fieldHtml('idss','IDSS','mA','0.1','กระแส drain ขณะ VGS = 0');
+    html += fieldHtml('vp','VP = VGS(off)','V','0.1','N-channel ต้องเป็นลบ เช่น -4');
+    byId('inputNote').innerHTML = '<b>โมเดลอุปกรณ์:</b> Shockley — ID = IDSS·(1 − VGS/VP)² · JFET ใช้ช่วง VGS ≤ 0, d-MOSFET ใช้ VGS บวกได้ · Saturation เมื่อ VDS ≥ VGS − VP';
+  } else {
+    html += fieldHtml('vt','VT (VGS(th))','V','0.1','threshold voltage (> 0)');
+    html += fieldHtml('k','K','mA/V²','0.01','gain factor');
+    byId('inputNote').innerHTML = '<b>โมเดลอุปกรณ์:</b> e-MOSFET square-law — ID = K·(VGS − VT)² เมื่อ VGS > VT · Cutoff เมื่อ VGS ≤ VT · Saturation เมื่อ VDS ≥ VGS − VT';
+  }
+  byId('inputsGrid').innerHTML = html;
+  loadPreset(caseId);
+  renderSweepParamOptions();
+}
+function loadPreset(caseId){
+  const p = PRESETS[caseId] || {};
+  byId('inputsGrid').querySelectorAll('input').forEach(i=>{ i.value=''; });
+  for(const [k,v] of Object.entries(p)) setVal('in_'+k, v);
+  const c = CASES[caseId];
+  if(c.bias==='self' && !byId('in_rg').value) setVal('in_rg',1000);
+  if(c.bias==='feedback' && !byId('in_rg').value) setVal('in_rg',10000);
+  if(c.bias==='fixed' && !byId('in_rg').value) setVal('in_rg',1000);
+}
+function readParams(){
+  const c = CASES[currentCase];
+  const p = {vdd:val('in_vdd'), rd:val('in_rd'), rs:val('in_rs'), rg:val('in_rg'), r1:val('in_r1'), r2:val('in_r2'), vg:val('in_vg'), idss:val('in_idss'), vp:val('in_vp'), vt:val('in_vt'), k:val('in_k')};
+  if(c.bias!=='divider'){ p.r1=NaN; p.r2=NaN; }
+  return p;
+}
+
+/* ================= result rendering ================= */
+function renderResult(r){
+  const qp = r.q_point || {};
+  const sv = STATUS_VIEW[r.status] || {cls:'err', label:r.status||'-'};
+  const box = byId('statusBox');
+  box.className = 'status ' + sv.cls;
+  box.innerHTML = `<div class="badge">${esc(sv.label)}</div><div>${esc(r.message || '')}</div>`;
+  const set = (id,v,d=4)=>{ byId(id).textContent = (v!==null && v!==undefined && Number.isFinite(v)) ? fmt(v,d) : '—'; };
+  set('k_idq', qp.IDQ_mA, 4);
+  set('k_vgsq', qp.VGSQ_V, 4);
+  set('k_vdsq', qp.VDS_V, 4);
+  set('k_vg', qp.VG_V, 4);
+  set('k_vs', qp.VS_V, 4);
+  set('k_vd', qp.VD_V, 4);
+  const c = CASES[r.case_id];
+  byId('qMeta').innerHTML = c ? `${esc(r.case_id)}<br>${esc(DEVICE_NAME[c.device])} · ${esc(BIAS_NAME[c.bias])}` : '';
+  renderChecks(r);
+  renderEquations(r);
+  renderSteps(r);
+  drawSchematic(r);
+  drawTransferPlot(r);
+  drawLoadPlot(r);
+}
+function renderChecks(r){
+  const c = r.checks || {}; const lines = [];
+  if(r.device==='jfet' || r.device==='dmos'){
+    if('in_shockley_active_range' in c) lines.push([c.in_shockley_active_range, `ช่วงใช้งาน Shockley: ${c.in_shockley_active_range?'ผ่าน':'ไม่ผ่าน'} (VGS ${r.device==='jfet'?'> VP และ ≤ 0':'สัมพันธ์กับ VP ตามโมเดล'})`]);
+    if('saturation_VDS_ge_VGS_minus_VP' in c) lines.push([c.saturation_VDS_ge_VGS_minus_VP, `Saturation: VDS ≥ VGS−VP ? ${c.saturation_VDS_ge_VGS_minus_VP?'ผ่าน':'ไม่ผ่าน'} (limit = ${fmt(c.saturation_limit_V,5)} V)`]);
+  } else {
+    if('above_threshold' in c) lines.push([c.above_threshold, `เงื่อนไขเปิดอุปกรณ์: VGS > VT ? ${c.above_threshold?'ผ่าน (ON)':'ไม่ผ่าน (Cutoff)'}`]);
+    if('saturation_VDS_ge_VGS_minus_VT' in c) lines.push([c.saturation_VDS_ge_VGS_minus_VT, `Saturation: VDS ≥ VGS−VT ? ${c.saturation_VDS_ge_VGS_minus_VT?'ผ่าน':'ไม่ผ่าน'} (limit = ${fmt(c.saturation_limit_V,5)} V)`]);
+  }
+  if('vds_non_negative' in c) lines.push([c.vds_non_negative, `VDS ไม่ติดลบ: ${c.vds_non_negative?'ผ่าน':'ไม่ผ่าน'}`]);
+  if('id_non_negative' in c) lines.push([c.id_non_negative, `ID ไม่ติดลบ: ${c.id_non_negative?'ผ่าน':'ไม่ผ่าน'}`]);
+  byId('checksBox').innerHTML = lines.length
+    ? `<ul>${lines.map(([ok,t])=>`<li><span class="${ok?'ok-i':'bad-i'}">${ok?'✓':'✗'}</span>${esc(t)}</li>`).join('')}</ul>`
+    : '<span class="sub" style="margin:0">ไม่มีการตรวจเพิ่มเติม (ตรวจสอบค่าอินพุตก่อน)</span>';
+}
+function renderEquations(r){
+  const c = CASES[r.case_id];
+  if(!c){ byId('eqBox').textContent=''; return; }
+  const devEq = isShockley(c.device)
+    ? 'Device (Shockley): ID = IDSS · (1 − VGS/VP)²'
+    : 'Device (e-MOSFET): ID = K · (VGS − VT)²  เมื่อ VGS > VT · Cutoff เมื่อ VGS ≤ VT';
+  let biasEq = '';
+  if(c.bias==='fixed') biasEq = 'Bias: VGS = VG (source grounded, RS อาจเป็น 0)';
+  if(c.bias==='self') biasEq = 'Bias: VG ≈ 0, VS = ID·RS, VGS = VG − VS = −ID·RS';
+  if(c.bias==='divider') biasEq = 'Bias: VG = VDD·R2/(R1+R2), VS = ID·RS, VGS = VG − ID·RS';
+  if(c.bias==='feedback') biasEq = 'Bias (drain-to-gate feedback): IG ≈ 0 ⇒ VG = VD, VS = ID·RS, VGS = VG − VS = VDD − ID·(RD+RS)';
+  const loadEq = 'Load line: VDS = VDD − ID·(RD + RS)  ⇒  ID = (VDD − VDS)/(RD + RS)';
+  byId('eqBox').innerHTML = `<div><b>${esc(r.case_id)}</b> · ${esc(r.case_label||'')}</div><div>${esc(devEq)}</div><div>${esc(biasEq)}</div><div>${esc(loadEq)}</div>`;
+}
+function renderSteps(r){
+  const qp = r.q_point; const p = r.inputs || {}; const c = CASES[r.case_id];
+  if(!qp || !c){ byId('stepsBox').textContent = r.message || 'ไม่มีผลลัพธ์'; return; }
+  const lines = [];
+  lines.push(`Case: ${r.case_id} (${r.case_label})`);
+  lines.push(`Status: ${r.status}`);
+  lines.push('');
+  if(isShockley(c.device)){
+    lines.push(`Given: VDD=${fmt(p.vdd)} V, RD=${fmt(p.rd)} kΩ, RS=${fmt(p.rs)} kΩ, IDSS=${fmt(p.idss)} mA, VP=${fmt(p.vp)} V`);
+  } else {
+    lines.push(`Given: VDD=${fmt(p.vdd)} V, RD=${fmt(p.rd)} kΩ, RS=${fmt(p.rs)} kΩ, VT=${fmt(p.vt)} V, K=${fmt(p.k)} mA/V²`);
+  }
+  if(c.bias==='fixed') lines.push(`Fixed bias: VG=${fmt(p.vg)} V, VGS = VG − ID·RS`);
+  if(c.bias==='self') lines.push(`Self-bias: VG = 0 V (ผ่าน RG), VGS = −ID·RS`);
+  if(c.bias==='divider') lines.push(`Divider: VG = VDD·R2/(R1+R2) = ${fmt(p.vdd)}·${fmt(p.r2)}/(${fmt(p.r1)}+${fmt(p.r2)}) = ${fmt(qp.VG_V)} V`);
+  if(c.bias==='feedback') lines.push(`Drain-feedback: gate ต่อ drain ผ่าน RG (IG≈0) ⇒ VG=VD, VS=ID·RS, VGS = VG−VS = VDD − ID·(RD+RS)`);
+  lines.push('');
+  if(isShockley(c.device)){
+    lines.push(`Device: ID = IDSS·(1 − VGS/VP)² = ${fmt(p.idss)}·(1 − VGS/(${fmt(p.vp)}))²`);
+  } else {
+    lines.push(`Device: ID = K·(VGS − VT)² = ${fmt(p.k)}·(VGS − ${fmt(p.vt)})²   (ถ้า VGS > VT)`);
+  }
+  if(c.bias==='feedback') lines.push(`Bias relation: VGS = VDD − ID·(RD+RS) = ${fmt(p.vdd)} − ID·(${fmt(p.rd)}+${fmt(p.rs)})`);
+  else lines.push(`Bias relation: VGS = VG − ID·RS = ${fmt(qp.VG_V)} − ID·${fmt(p.rs)}`);
+  lines.push('');
+  lines.push(`Result: IDQ = ${fmt(qp.IDQ_mA,6)} mA`);
+  lines.push(`        VGSQ = ${fmt(qp.VGSQ_V,6)} V`);
+  lines.push(`        VS   = IDQ·RS = ${fmt(qp.IDQ_mA,6)}·${fmt(p.rs)} = ${fmt(qp.VS_V,6)} V`);
+  lines.push(`        VD   = VDD − IDQ·RD = ${fmt(p.vdd)} − ${fmt(qp.IDQ_mA,6)}·${fmt(p.rd)} = ${fmt(qp.VD_V,6)} V`);
+  lines.push(`        VDSQ = VD − VS = ${fmt(qp.VDS_V,6)} V (หรือ VDD − IDQ·(RD+RS))`);
+  if(isShockley(c.device)) lines.push(`Check saturation: VGS − VP = ${fmt(qp.VGSQ_V,6)} − (${fmt(p.vp)}) = ${fmt(qp.VGSQ_V-p.vp,6)} V ⇒ ต้องมี VDS ≥ ${fmt(qp.VGSQ_V-p.vp,6)} V`);
+  else lines.push(`Check saturation: VGS − VT = ${fmt(qp.VGSQ_V,6)} − (${fmt(p.vt)}) = ${fmt(qp.VGSQ_V-p.vt,6)} V ⇒ ต้องมี VDS ≥ ${fmt(qp.VGSQ_V-p.vt,6)} V`);
+  lines.push('');
+  lines.push(`Note: ${r.message}`);
+  byId('stepsBox').textContent = lines.join('\n');
+}
+
+
+/* ================= chart helpers ================= */
+function niceStep(v){ if(!Number.isFinite(v)||v<=0) return 1; const pow=Math.pow(10,Math.floor(Math.log10(v))); const n=v/pow; let m; if(n<=1)m=1; else if(n<=2)m=2; else if(n<=2.5)m=2.5; else if(n<=5)m=5; else m=10; return m*pow; }
+function niceMax(v){ if(!Number.isFinite(v)||v<=0) return 1; const pow=Math.pow(10,Math.floor(Math.log10(v))); const n=v/pow; let m; if(n<=1)m=1; else if(n<=1.2)m=1.2; else if(n<=1.5)m=1.5; else if(n<=2)m=2; else if(n<=2.5)m=2.5; else if(n<=3)m=3; else if(n<=4)m=4; else if(n<=5)m=5; else if(n<=6)m=6; else if(n<=8)m=8; else m=10; return m*pow; }
+function ticksFor(min,max,count){
+  const span=(max-min)||1; const step=niceStep(span/count);
+  const start=Math.ceil(min/step-1e-9)*step; const out=[];
+  for(let i=0;i<200;i++){ const t=start+i*step; if(t>max+step*1e-6) break; out.push(+t.toFixed(10)); }
+  return out;
+}
+function setupPlot(svg, xMin,xMax,yMin,yMax, xLabel,yLabel){
   svg.innerHTML='';
-  const W=680,H=430, m={l:70,r:25,t:40,b:55};
+  const W=680,H=420,m={l:68,r:22,t:24,b:54};
   const iw=W-m.l-m.r, ih=H-m.t-m.b;
-  svgEl('rect',{x:0,y:0,width:W,height:H,fill:'#fbfdff'},svg);
-  txt(W/2,20,title,{'font-size':14,'font-weight':700,'text-anchor':'middle',fill:'#103658'},svg);
-  const xSpan=xMax-xMin||1; const ySpan=yMax-yMin||1;
-  const X=x=>m.l + (x-xMin)/xSpan*iw;
-  const Y=y=>m.t + ih - (y-yMin)/ySpan*ih;
-  // grid/ticks
-  const xt=linTicks(xMin,xMax,6); const yt=linTicks(yMin,yMax,6);
-  // adjust to include 0 nicely
-  // draw grid
-  for(const t of xt.ticks){ if(t<xMin-1e-9||t>xMax+1e-9) continue; const xx=X(t); line(xx,m.t,xx,m.t+ih,{stroke:'#e3ecf1','stroke-width':1},svg); txt(xx,m.t+ih+18,fmt(t,3),{'font-size':11,'text-anchor':'middle',fill:'#486275'},svg); }
-  for(const t of yt.ticks){ if(t<yMin-1e-9||t>yMax+1e-9) continue; const yy=Y(t); line(m.l,yy,m.l+iw,yy,{stroke:'#e3ecf1','stroke-width':1},svg); txt(m.l-8,yy+4,fmt(t,3),{'font-size':11,'text-anchor':'end',fill:'#486275'},svg); }
-  // axes
-  line(m.l,m.t,m.l,m.t+ih,{stroke:'#26495f','stroke-width':1.5},svg);
-  line(m.l,m.t+ih,m.l+iw,m.t+ih,{stroke:'#26495f','stroke-width':1.5},svg);
-  txt(m.l+iw/2,H-8,xLabel,{'font-size':12,'text-anchor':'middle','fill':'#103658','font-weight':700},svg);
-  txt(16,m.t+ih/2,yLabel,{'font-size':12,'text-anchor':'middle','fill':'#103658','font-weight':700,transform:`rotate(-90 16 ${m.t+ih/2})`},svg);
-  // zero lines
-  if(xMin<0 && xMax>0){ line(X(0),m.t,X(0),m.t+ih,{stroke:'#9bb1bf','stroke-width':1,'stroke-dasharray':'4 4'},svg); }
-  if(yMin<0 && yMax>0){ line(m.l,Y(0),m.l+iw,Y(0),{stroke:'#9bb1bf','stroke-width':1,'stroke-dasharray':'4 4'},svg); }
+  const X=x=>m.l+(x-xMin)/((xMax-xMin)||1)*iw;
+  const Y=y=>m.t+ih-(y-yMin)/((yMax-yMin)||1)*ih;
+  svgEl('rect',{x:0,y:0,width:W,height:H,fill:'#ffffff'},svg);
+  svgEl('rect',{x:m.l,y:m.t,width:iw,height:ih,fill:'#fbfdff'},svg);
+  for(const t of ticksFor(xMin,xMax,6)){ const xx=X(t); if(xx<m.l-0.5||xx>m.l+iw+0.5) continue; line(xx,m.t,xx,m.t+ih,{stroke:'#eef2f7','stroke-width':1},svg); txt(xx,m.t+ih+18,fmt(t,3),{'font-size':11,'text-anchor':'middle',fill:'#64748b'},svg); }
+  for(const t of ticksFor(yMin,yMax,5)){ const yy=Y(t); if(yy<m.t-0.5||yy>m.t+ih+0.5) continue; line(m.l,yy,m.l+iw,yy,{stroke:'#eef2f7','stroke-width':1},svg); txt(m.l-9,yy+4,fmt(t,3),{'font-size':11,'text-anchor':'end',fill:'#64748b'},svg); }
+  line(m.l,m.t,m.l,m.t+ih,{stroke:'#94a3b8','stroke-width':1.3},svg);
+  line(m.l,m.t+ih,m.l+iw,m.t+ih,{stroke:'#94a3b8','stroke-width':1.3},svg);
+  txt(m.l+iw/2,m.t+ih+40,xLabel,{'font-size':12,'text-anchor':'middle',fill:'#334155','font-weight':700},svg);
+  txt(18,m.t+ih/2,yLabel,{'font-size':12,'text-anchor':'middle',fill:'#334155','font-weight':700,transform:`rotate(-90 18 ${m.t+ih/2})`},svg);
+  if(xMin<0 && xMax>0) line(X(0),m.t,X(0),m.t+ih,{stroke:'#cbd5e1','stroke-width':1,'stroke-dasharray':'4 4'},svg);
+  if(yMin<0 && yMax>0) line(m.l,Y(0),m.l+iw,Y(0),{stroke:'#cbd5e1','stroke-width':1,'stroke-dasharray':'4 4'},svg);
   return {W,H,m,iw,ih,X,Y,xMin,xMax,yMin,yMax};
 }
-
 function clipLine(x1,y1,x2,y2,box){
-  // Liang-Barsky
-  let dx=x2-x1, dy=y2-y1; let p=[-dx,dx,-dy,dy]; let q=[x1-box.xMin, box.xMax-x1, y1-box.yMin, box.yMax-y1];
+  const dx=x2-x1, dy=y2-y1;
+  const p=[-dx,dx,-dy,dy], q=[x1-box.xMin, box.xMax-x1, y1-box.yMin, box.yMax-y1];
   let u1=0,u2=1;
-  for(let i=0;i<4;i++){ if(Math.abs(p[i])<1e-12){ if(q[i]<0) return null; } else { let t=q[i]/p[i]; if(p[i]<0){ if(t>u2) return null; if(t>u1) u1=t; } else { if(t<u1) return null; if(t<u2) u2=t; } } }
-  return {x1:x1+u1*dx,y1:y1+u1*dy,x2:x1+u2*dx,y2:y1+u2*dy};
+  for(let i=0;i<4;i++){
+    if(Math.abs(p[i])<1e-12){ if(q[i]<0) return null; }
+    else { const t=q[i]/p[i]; if(p[i]<0){ if(t>u2) return null; if(t>u1) u1=t; } else { if(t<u1) return null; if(t<u2) u2=t; } }
+  }
+  return {x1:x1+u1*dx, y1:y1+u1*dy, x2:x1+u2*dx, y2:y1+u2*dy};
 }
-
 function plotPath(svg,P,pts,color,width,dash){
   const d=[]; let pen=false;
-  for(const [x,y] of pts){ if(!Number.isFinite(x)||!Number.isFinite(y)) { pen=false; continue; } const inside = x>=P.xMin-1e-6 && x<=P.xMax+1e-6 && y>=P.yMin-1e-6 && y<=P.yMax+1e-6; const xx=P.X(Math.min(P.xMax,Math.max(P.xMin,x))); const yy=P.Y(Math.min(P.yMax,Math.max(P.yMin,y)));
+  for(const [x,y] of pts){
+    if(!Number.isFinite(x)||!Number.isFinite(y)){ pen=false; continue; }
+    const inside = x>=P.xMin-1e-6 && x<=P.xMax+1e-6 && y>=P.yMin-1e-6 && y<=P.yMax+1e-6;
     if(!inside){ pen=false; continue; }
-    d.push((pen?'L':'M')+xx.toFixed(2)+' '+yy.toFixed(2)); pen=true;
+    d.push((pen?'L':'M')+P.X(x).toFixed(2)+' '+P.Y(y).toFixed(2)); pen=true;
   }
-  if(d.length) path(d.join(' '),{stroke:color,'stroke-width':width||2.5,fill:'none','stroke-dasharray':dash||''},svg);
+  if(d.length) path(d.join(' '),{stroke:color,'stroke-width':width||2.5,fill:'none','stroke-dasharray':dash||'','stroke-linejoin':'round','stroke-linecap':'round'},svg);
+}
+function plotLine(svg,P,x1,y1,x2,y2,color,width,dash){
+  const c=clipLine(x1,y1,x2,y2,P); if(!c) return;
+  line(P.X(c.x1),P.Y(c.y1),P.X(c.x2),P.Y(c.y2),{stroke:color,'stroke-width':width||2.5,'stroke-dasharray':dash||'','stroke-linecap':'round'},svg);
+}
+function drawQ(svg,P,x,y,color){
+  if(!Number.isFinite(x)||!Number.isFinite(y)) return;
+  if(x<P.xMin-1e-9||x>P.xMax+1e-9||y<P.yMin-1e-9||y>P.yMax+1e-9) return;
+  const px=P.X(x), py=P.Y(y);
+  line(px,py,px,P.Y(Math.max(P.yMin,Math.min(P.yMax,0))),{stroke:'#94a3b8','stroke-width':1.2,'stroke-dasharray':'5 4'},svg);
+  line(px,py,P.X(P.xMin),py,{stroke:'#94a3b8','stroke-width':1.2,'stroke-dasharray':'5 4'},svg);
+  svgEl('circle',{cx:px,cy:py,r:10,fill:'#ffffff',stroke:color,'stroke-width':2.5,opacity:.95},svg);
+  svgEl('circle',{cx:px,cy:py,r:5.2,fill:color},svg);
+  const label=`Q (${fmt(x,3)} V, ${fmt(y,3)} mA)`;
+  const rightSide = x > (P.xMin + (P.xMax-P.xMin)*0.6);
+  const lx = px + (rightSide ? -13 : 13);
+  const ly = Math.max(P.m.t+15, py - 13);
+  txt(lx, ly, label, {'font-size':12,'font-weight':700,fill:'#0f172a','text-anchor':rightSide?'end':'start',stroke:'#ffffff','stroke-width':4,'paint-order':'stroke'},svg);
 }
 
-function plotLineClipped(svg,P,x1,y1,x2,y2,color,width,dash,label, lx,ly){
-  const c=clipLine(x1,y1,x2,y2,P); if(!c) return;
-  line(P.X(c.x1),P.Y(c.y1),P.X(c.x2),P.Y(c.y2),{stroke:color,'stroke-width':width||2.5,'stroke-dasharray':dash||''},svg);
-  if(label){ txt(P.X(lx),P.Y(ly),label,{'font-size':11,'fill':color,'font-weight':700,'stroke':'#fbfdff','stroke-width':3,'paint-order':'stroke'},svg); }
-}
+/* ================= transfer plot ================= */
 function drawTransferPlot(r){
   const svg=byId('plotTransfer'); const c=CASES[r.case_id]; if(!c) return;
   const p=r.inputs||{}; const qp=r.q_point||{};
-  let xMin=-5,xMax=1,yMin=0,yMax=10;
-  if(isShockley(c.device)){
-    const vp=p.vp??-4; const idss=p.idss??10;
-    xMin = Math.min(vp-0.5, -5); xMax = Math.max(1, (c.device==='dmos'?Math.max(2, (qp.VGSQ_V||0)+1):0.5));
-    yMax = niceMax(Math.max(idss*1.2, (qp.IDQ_mA||0)*1.3, 1));
-    if(c.bias==='fixed' && Number.isFinite(p.vg)) { xMin=Math.min(xMin,p.vg-1); xMax=Math.max(xMax,p.vg+1); }
-    if(c.bias==='divider' && Number.isFinite(qp.VG_V)) { xMax=Math.max(xMax, qp.VG_V+1, 1); }
+  const shock=isShockley(c.device);
+  let xMin,xMax,yMax;
+  if(shock){
+    const vp=Number.isFinite(p.vp)?p.vp:-4, idss=Number.isFinite(p.idss)?p.idss:10;
+    xMin=Math.min(vp-0.5,-5);
+    xMax=(c.device==='dmos')?Math.max(2,(Number.isFinite(qp.VGSQ_V)?qp.VGSQ_V+1:2)):1;
+    if(c.bias==='fixed'&&Number.isFinite(p.vg)){ xMin=Math.min(xMin,p.vg-1); xMax=Math.max(xMax,p.vg+1); }
+    if(c.bias==='divider'&&Number.isFinite(qp.VG_V)){ xMax=Math.max(xMax,qp.VG_V+1); }
+    yMax=niceMax(Math.max(idss*1.25,(Number.isFinite(qp.IDQ_mA)?qp.IDQ_mA*1.25:0),1));
   } else {
-    const vt=p.vt??2; const k=p.k??1; const vgsQ=qp.VGSQ_V??(vt+2);
-    xMin = -1; xMax = Math.max(vt+4, vgsQ+2, 6);
-    const idAtMax = k*Math.pow(Math.max(0,xMax-vt),2);
-    yMax = niceMax(Math.max(idAtMax, (qp.IDQ_mA||0)*1.3, 5));
+    const vt=Number.isFinite(p.vt)?p.vt:2, k=Number.isFinite(p.k)?p.k:1;
+    const vgsQ=Number.isFinite(qp.VGSQ_V)?qp.VGSQ_V:vt+2;
+    xMin=-1; xMax=Math.max(vt+4,vgsQ+2,6);
+    const idAtMax=k*Math.pow(Math.max(0,xMax-vt),2);
+    yMax=niceMax(Math.max(idAtMax*1.05,(Number.isFinite(qp.IDQ_mA)?qp.IDQ_mA*1.25:0),2));
   }
-  yMin = 0;
-  const title = `A. Transfer + Bias (${r.case_id})`;
-  const P=setupPlot(svg,xMin,xMax,yMin,yMax,'VGS (V)','ID (mA)',title);
-
-  // device curve
-  const devPts=[];
-  const n=300;
-  for(let i=0;i<=n;i++){
-    const x=xMin + (xMax-xMin)*i/n;
-    let y=NaN;
-    if(isShockley(c.device)){
-      const vp=p.vp; const idss=p.idss;
-      if(Number.isFinite(vp)&&Number.isFinite(idss)){
-        if(c.device==='jfet'){
-          if(x>0.0001) y=NaN; // outside simple lab model
-          else if(x<=vp) y=0; else y=shockleyId(x,idss,vp);
-        } else { // dmos
-          if(x<=vp) y=0; else y=shockleyId(x,idss,vp);
-        }
-      }
+  if(!Number.isFinite(xMin)||!Number.isFinite(xMax)||xMax<=xMin){ xMin=-5; xMax=1; }
+  const P=setupPlot(svg,xMin,xMax,0,yMax,'VGS (V)','ID (mA)');
+  const pts=[]; const N=320;
+  for(let i=0;i<=N;i++){
+    const x=xMin+(xMax-xMin)*i/N; let y=NaN;
+    if(shock){
+      const vp=Number.isFinite(p.vp)?p.vp:-4, idss=Number.isFinite(p.idss)?p.idss:10;
+      if(c.device==='jfet'){ if(x<=0.0001) y=(x<=vp)?0:shockleyId(x,idss,vp); }
+      else y=(x<=vp)?0:shockleyId(x,idss,vp);
     } else {
-      const vt=p.vt,k=p.k;
-      if(Number.isFinite(vt)&&Number.isFinite(k)) y = (x<=vt)?0:k*Math.pow(x-vt,2);
+      const vt=Number.isFinite(p.vt)?p.vt:2, k=Number.isFinite(p.k)?p.k:1;
+      y=(x<=vt)?0:k*Math.pow(x-vt,2);
     }
-    devPts.push([x,y]);
+    pts.push([x,y]);
   }
-  plotPath(svg,P,devPts,'#087d87',3);
-
-  // bias relation line
+  plotPath(svg,P,pts,'#0f766e',3);
+  const biasColor='#ea580c';
   if(c.bias==='fixed'){
-    const vg = p.vg;
+    const vg=p.vg;
     if(Number.isFinite(vg)){
-      if(Number.isFinite(p.rs) && p.rs>1e-9){
-        // VGS = VG - ID*RS => ID = (VG - VGS)/RS
-        const yAtXmin=(vg-xMin)/p.rs; const yAtXmax=(vg-xMax)/p.rs;
-        plotLineClipped(svg,P,xMin,yAtXmin,xMax,yAtXmax,'#bd7332',2.5,'','', '');
-      } else {
-        plotLineClipped(svg,P,vg,0,vg,yMax,'#bd7332',2.5,'','', '');
-      }
+      if(Number.isFinite(p.rs)&&p.rs>1e-9) plotLine(svg,P,xMin,(vg-xMin)/p.rs,xMax,(vg-xMax)/p.rs,biasColor,2.5);
+      else plotLine(svg,P,vg,0,vg,yMax,biasColor,2.5);
     }
   } else if(c.bias==='self'){
-    // ID = -VGS/RS => line through (0,0) and (-RS*1, 1)
-    if(Number.isFinite(p.rs) && p.rs>1e-9){
-      const x2 = -p.rs*yMax; // when ID=yMax
-      plotLineClipped(svg,P,0,0,x2,yMax,'#bd7332',2.5,'','', '');
-    } else {
-      plotLineClipped(svg,P,0,0,0,yMax,'#bd7332',2.5,'','', '');
-    }
+    if(Number.isFinite(p.rs)&&p.rs>1e-9) plotLine(svg,P,0,0,-p.rs*yMax,yMax,biasColor,2.5);
+    else plotLine(svg,P,0,0,0,yMax,biasColor,2.5);
   } else if(c.bias==='divider'){
-    // VGS = VG - ID*RS => ID = (VG - VGS)/RS
-    const vg = (Number.isFinite(p.vdd)&&Number.isFinite(p.r1)&&Number.isFinite(p.r2)) ? p.vdd*p.r2/(p.r1+p.r2) : NaN;
+    const vg=(Number.isFinite(p.vdd)&&Number.isFinite(p.r1)&&Number.isFinite(p.r2))?p.vdd*p.r2/(p.r1+p.r2):NaN;
     if(Number.isFinite(vg)){
-      if(Number.isFinite(p.rs) && p.rs>1e-9){
-        const yAtXmin = (vg - xMin)/p.rs;
-        const yAtXmax = (vg - xMax)/p.rs;
-        plotLineClipped(svg,P,xMin,yAtXmin,xMax,yAtXmax,'#bd7332',2.5,'','', '');
-      } else {
-        plotLineClipped(svg,P,vg,0,vg,yMax,'#bd7332',2.5,'','', '');
-      }
+      if(Number.isFinite(p.rs)&&p.rs>1e-9) plotLine(svg,P,xMin,(vg-xMin)/p.rs,xMax,(vg-xMax)/p.rs,biasColor,2.5);
+      else plotLine(svg,P,vg,0,vg,yMax,biasColor,2.5);
     }
   } else if(c.bias==='feedback'){
-    // Drain-to-gate feedback: VGS = VDD - ID*(RD+RS) => ID = (VDD - VGS)/(RD+RS)
-    const rtot = (Number.isFinite(p.rd)?p.rd:0) + (Number.isFinite(p.rs)?p.rs:0);
-    if(Number.isFinite(p.vdd) && rtot>1e-9){
-      const yAtXmin=(p.vdd-xMin)/rtot;
-      const yAtXmax=(p.vdd-xMax)/rtot;
-      plotLineClipped(svg,P,xMin,yAtXmin,xMax,yAtXmax,'#bd7332',2.5,'','', '');
-    }
+    const rtot=(Number.isFinite(p.rd)?p.rd:0)+(Number.isFinite(p.rs)?p.rs:0);
+    if(Number.isFinite(p.vdd)&&rtot>1e-9) plotLine(svg,P,xMin,(p.vdd-xMin)/rtot,xMax,(p.vdd-xMax)/rtot,biasColor,2.5);
   }
-
-  // Q point
-  if(qp && Number.isFinite(qp.VGSQ_V) && Number.isFinite(qp.IDQ_mA)){
-    const x=qp.VGSQ_V, y=qp.IDQ_mA;
-    if(x>=P.xMin && x<=P.xMax && y>=P.yMin && y<=P.yMax){
-      line(P.X(x),P.Y(y),P.X(x),P.Y(0),{stroke:'#7e97a8','stroke-width':1.2,'stroke-dasharray':'5 4'},svg);
-      line(P.X(x),P.Y(y),P.X(P.xMin),P.Y(y),{stroke:'#7e97a8','stroke-width':1.2,'stroke-dasharray':'5 4'},svg);
-      svgEl('circle',{cx:P.X(x),cy:P.Y(y),r:5.5,fill:'#103658',stroke:'#fff','stroke-width':2},svg);
-      txt(P.X(x)+8,P.Y(y)-10,`Q (${fmt(x,3)} V, ${fmt(y,3)} mA)`,{'font-size':12,'font-weight':700,fill:'#103658','stroke':'#fbfdff','stroke-width':3,'paint-order':'stroke'},svg);
-    }
-  }
-
-  // labels/legend
-  const ly = P.m.t + 16;
-  line(P.m.l+10,ly,P.m.l+45,ly,{stroke:'#087d87','stroke-width':3},svg); txt(P.m.l+50,ly+4,'Transfer curve',{'font-size':11,fill:'#0a5d63'},svg);
-  line(P.m.l+150,ly,P.m.l+185,ly,{stroke:'#bd7332','stroke-width':3},svg); txt(P.m.l+190,ly+4,'Bias relation',{ 'font-size':11,fill:'#8a4b20'},svg);
-  // axis note
-  if(isShockley(c.device) && c.device==='jfet') txt(P.m.l+10,P.m.t+P.ih-8,'JFET: ใช้ช่วง VGS ≤ 0',{ 'font-size':10.5,fill:'#6a5a4f'},svg);
-  if(isShockley(c.device) && c.device==='dmos') txt(P.m.l+10,P.m.t+P.ih-8,'d-MOSFET: VGS อาจเป็นบวกได้',{ 'font-size':10.5,fill:'#6a5a4f'},svg);
-  if(!isShockley(c.device)) txt(P.m.l+10,P.m.t+P.ih-8,`e-MOSFET: cutoff เมื่อ VGS ≤ VT`,{ 'font-size':10.5,fill:'#6a5a4f'},svg);
+  drawQ(svg,P,qp.VGSQ_V,qp.IDQ_mA,'#0f172a');
+  const note = shock ? (c.device==='jfet'?'JFET N-channel: ใช้ช่วง VGS ≤ 0':'d-MOSFET: VGS เป็นบวกได้') : 'e-MOSFET: Cutoff เมื่อ VGS ≤ VT';
+  txt(P.m.l+8,P.m.t+P.ih-8,note,{'font-size':10.5,fill:'#94a3b8'},svg);
 }
+
+/* ================= load line plot ================= */
 function drawLoadPlot(r){
   const svg=byId('plotLoad'); const c=CASES[r.case_id]; if(!c) return;
   const p=r.inputs||{}; const qp=r.q_point||{};
-  const vdd = Number.isFinite(p.vdd)?p.vdd:20;
-  const rd = Number.isFinite(p.rd)?p.rd:1;
-  const rs = Number.isFinite(p.rs)?p.rs:0;
-  const rtot = rd + rs;
-  const idssLike = isShockley(c.device) ? (p.idss||10) : (qp.IDQ_mA?qp.IDQ_mA*2:10);
-  const iMaxLoad = rtot>1e-9 ? vdd/rtot : (p.idss||10);
-  let xMax = niceMax(Math.max(vdd*1.05, (qp.VDS_V||0)*1.2, 5));
-  let yMax = niceMax(Math.max(iMaxLoad*1.2, (qp.IDQ_mA||0)*1.3, idssLike*1.2, 5));
-  const P=setupPlot(svg,0,xMax,0,yMax,'VDS (V)','ID (mA)',`B. DC Load Line + Q (${r.case_id})`);
-
-  // load line: ID = (VDD - VDS)/(RD+RS)
-  if(rtot > 1e-9){
-    plotLineClipped(svg,P,0,vdd/rtot, vdd,0,'#4a6c9f',3,'','', '');
-    txt(P.X(Math.min(vdd*0.35,xMax*0.7))+6,P.Y(Math.min((vdd/rtot)*0.7,yMax*0.8))-8,'DC Load Line',{ 'font-size':11,fill:'#355f93','font-weight':700,'stroke':'#fbfdff','stroke-width':3,'paint-order':'stroke'},svg);
+  const vdd=Number.isFinite(p.vdd)?p.vdd:20;
+  const rd=Number.isFinite(p.rd)?p.rd:1;
+  const rs=Number.isFinite(p.rs)?p.rs:0;
+  const rtot=rd+rs;
+  const iMaxLoad=rtot>1e-9?vdd/rtot:(Number.isFinite(p.idss)?p.idss:10);
+  const idssLike=isShockley(c.device)?(Number.isFinite(p.idss)?p.idss:10):(Number.isFinite(qp.IDQ_mA)?qp.IDQ_mA*2:10);
+  const xMax=niceMax(Math.max(vdd*1.05,(Number.isFinite(qp.VDS_V)?qp.VDS_V*1.2:0),5));
+  const yMax=niceMax(Math.max(iMaxLoad*1.2,(Number.isFinite(qp.IDQ_mA)?qp.IDQ_mA*1.3:0),idssLike*1.2,5));
+  const P=setupPlot(svg,0,xMax,0,yMax,'VDS (V)','ID (mA)');
+  if(rtot>1e-9){
+    plotLine(svg,P,0,vdd/rtot,vdd,0,'#2563eb',3);
+    const lx=vdd*0.16, ly=(vdd-lx)/rtot;
+    if(ly>=0&&ly<=yMax) txt(P.X(lx)+8,P.Y(ly)-9,'DC Load Line',{'font-size':11,fill:'#1d4ed8','font-weight':700,stroke:'#ffffff','stroke-width':4,'paint-order':'stroke'},svg);
   } else {
-    // vertical line at VDS=VDD? (no resistors) not typical, show note
-    plotLineClipped(svg,P,vdd,0,vdd,yMax,'#4a6c9f',2,'','', '');
+    plotLine(svg,P,vdd,0,vdd,yMax,'#2563eb',2.5);
   }
-
-  // Q point
-  if(qp && Number.isFinite(qp.VDS_V) && Number.isFinite(qp.IDQ_mA)){
-    const x=qp.VDS_V, y=qp.IDQ_mA;
-    if(x>=P.xMin && x<=P.xMax && y>=P.yMin && y<=P.yMax){
-      line(P.X(x),P.Y(y),P.X(x),P.Y(0),{stroke:'#7e97a8','stroke-width':1.2,'stroke-dasharray':'5 4'},svg);
-      line(P.X(x),P.Y(y),P.X(0),P.Y(y),{stroke:'#7e97a8','stroke-width':1.2,'stroke-dasharray':'5 4'},svg);
-      svgEl('circle',{cx:P.X(x),cy:P.Y(y),r:5.5,fill:'#103658',stroke:'#fff','stroke-width':2},svg);
-      txt(P.X(x)+8,P.Y(y)-10,`Q (${fmt(x,3)} V, ${fmt(y,3)} mA)`,{'font-size':12,'font-weight':700,fill:'#103658','stroke':'#fbfdff','stroke-width':3,'paint-order':'stroke'},svg);
-    } else {
-      txt(P.m.l+10,P.m.t+20,'Q อยู่นอกช่วงกราฟ (ตรวจค่า/สเกล)',{'font-size':11,fill:'#8a4b20'},svg);
-    }
+  const satLimit = isShockley(c.device) ? (Number.isFinite(qp.VGSQ_V)&&Number.isFinite(p.vp)?qp.VGSQ_V-p.vp:NaN) : (Number.isFinite(qp.VGSQ_V)&&Number.isFinite(p.vt)?qp.VGSQ_V-p.vt:NaN);
+  if(Number.isFinite(satLimit)&&satLimit>=0&&satLimit<=P.xMax){
+    line(P.X(satLimit),P.m.t,P.X(satLimit),P.m.t+P.ih,{stroke:'#d97706','stroke-width':1.5,'stroke-dasharray':'6 4'},svg);
+    const anchor = satLimit > P.xMax*0.7 ? 'end' : 'start';
+    const satLabel = isShockley(c.device) ? `VDS(sat) = VGS−VP = ${fmt(satLimit,3)} V` : `VDS(sat) = VGS−VT = ${fmt(satLimit,3)} V`;
+    txt(P.X(satLimit)+(anchor==='end'?-6:6),P.m.t+14,satLabel,{'font-size':10.5,'text-anchor':anchor,fill:'#b45309',stroke:'#ffffff','stroke-width':3,'paint-order':'stroke'},svg);
   }
-
-  // saturation boundary marker (informative) on x axis? optional as vertical line
-  if(qp && isShockley(c.device) && Number.isFinite(qp.VGSQ_V) && Number.isFinite(p.vp)){
-    const vdsSat = qp.VGSQ_V - p.vp;
-    if(Number.isFinite(vdsSat) && vdsSat>=0 && vdsSat<=P.xMax){
-      line(P.X(vdsSat),P.m.t,P.X(vdsSat),P.m.t+P.ih,{stroke:'#d08a45','stroke-width':1.2,'stroke-dasharray':'6 4'},svg);
-      txt(P.X(vdsSat)+4,P.m.t+P.ih-8,`VDS(sat)=VGS-VP=${fmt(vdsSat,3)}V`,{'font-size':10.5,fill:'#a65a2c','stroke':'#fbfdff','stroke-width':3,'paint-order':'stroke'},svg);
-    }
-  }
-  if(qp && !isShockley(c.device) && Number.isFinite(qp.VGSQ_V) && Number.isFinite(p.vt)){
-    const vdsSat = qp.VGSQ_V - p.vt;
-    if(Number.isFinite(vdsSat) && vdsSat>=0 && vdsSat<=P.xMax){
-      line(P.X(vdsSat),P.m.t,P.X(vdsSat),P.m.t+P.ih,{stroke:'#d08a45','stroke-width':1.2,'stroke-dasharray':'6 4'},svg);
-      txt(P.X(vdsSat)+4,P.m.t+P.ih-8,`VDS(sat)=VGS-VT=${fmt(vdsSat,3)}V`,{'font-size':10.5,fill:'#a65a2c','stroke':'#fbfdff','stroke-width':3,'paint-order':'stroke'},svg);
-    }
-  }
-
-  // small legend
-  line(P.m.l+10,P.m.t+16,P.m.l+45,P.m.t+16,{stroke:'#4a6c9f','stroke-width':3},svg); txt(P.m.l+50,P.m.t+20,'Load line ID=(VDD-VDS)/(RD+RS)',{'font-size':11,fill:'#355f93'},svg);
+  drawQ(svg,P,qp.VDS_V,qp.IDQ_mA,'#0f172a');
 }
+
+/* ================= parameter study ================= */
+const SWEEP_LABELS = {vdd:'VDD (V)', rd:'RD (kΩ)', rs:'RS (kΩ)', r1:'R1 (kΩ)', r2:'R2 (kΩ)', vg:'VG (V)', idss:'IDSS (mA)', vp:'VP (V)', vt:'VT (V)', k:'K (mA/V²)'};
 function renderSweepParamOptions(){
-  const caseId=byId('caseSel').value; const c=CASES[caseId];
-  const sel=byId('sweepParam'); sel.innerHTML='';
+  const c = CASES[currentCase];
+  const sel = byId('sweepParam'); sel.innerHTML='';
   const opts=[['vdd','VDD (V)'],['rd','RD (kΩ)'],['rs','RS (kΩ)']];
   if(c.bias==='divider'){ opts.push(['r1','R1 (kΩ)'],['r2','R2 (kΩ)']); }
   if(c.bias==='fixed') opts.push(['vg','VG (V)']);
   if(isShockley(c.device)){ opts.push(['idss','IDSS (mA)'],['vp','VP (V)']); }
   else { opts.push(['vt','VT (V)'],['k','K (mA/V²)']); }
   for(const [v,t] of opts){ const o=document.createElement('option'); o.value=v; o.textContent=t; sel.appendChild(o); }
-  // default
   if(c.bias==='self' || c.bias==='divider') sel.value='rs';
   else if(c.bias==='fixed') sel.value='vg';
   else if(c.bias==='feedback') sel.value='rd';
   setSweepDefaults();
 }
 function setSweepDefaults(){
-  const param=byId('sweepParam').value; const p=readParams();
-  const cur=p[param];
+  const param=byId('sweepParam').value; const p=readParams(); const cur=p[param];
+  const c=CASES[currentCase];
   let min=0,max=1;
   if(Number.isFinite(cur)){
     if(param==='vp'){ min=cur*1.8; max=cur*0.2; }
-    else if(param==='vg' && CASES[byId('caseSel').value].device!=='emos'){ min=Math.min(cur-2,-4); max=Math.max(cur+2,1); }
+    else if(param==='vg' && c.device!=='emos'){ min=Math.min(cur-2,-4); max=Math.max(cur+2,1); }
     else if(param==='vt'){ min=Math.max(0.5,cur-1.5); max=cur+2; }
     else { min=Math.max(0,cur*0.2); max=cur*1.8 + (cur===0?5:0); }
   }
-  if(param==='rs'){ min=0; max=Math.max(2, (p.rs||1)*2.5); }
+  if(param==='rs'){ min=0; max=Math.max(2,(p.rs||1)*2.5); }
   if(param==='vdd'){ min=Math.max(1,(p.vdd||15)*0.2); max=(p.vdd||15)*1.5; }
-  if(param==='vg' && CASES[byId('caseSel').value].device==='emos'){ min=0; max=Math.max(8,(p.vg||4)*2); }
+  if(param==='vg' && c.device==='emos'){ min=0; max=Math.max(8,(p.vg||4)*2); }
   byId('sweepMin').value = fmt(min,3);
   byId('sweepMax').value = fmt(max,3);
 }
-
 function runSweep(){
-  const caseId=byId('caseSel').value; const param=byId('sweepParam').value;
-  const min=parseFloat(byId('sweepMin').value); const max=parseFloat(byId('sweepMax').value);
+  const caseId=currentCase; const param=byId('sweepParam').value;
+  if(!param) return;
+  const min=parseFloat(byId('sweepMin').value), max=parseFloat(byId('sweepMax').value);
   const n=Math.max(3, Math.min(21, parseInt(byId('sweepN').value||'7',10)));
   const tbody=byId('sweepTable').querySelector('tbody');
-  tbody.innerHTML='';
-  if(!Number.isFinite(min)||!Number.isFinite(max)||n<2) return;
+  if(!Number.isFinite(min)||!Number.isFinite(max)||n<2){ tbody.innerHTML=''; drawSweepChart([], SWEEP_LABELS[param]||param); return; }
+  const rows=[];
   for(let i=0;i<n;i++){
     const v = min + (max-min)*i/(n-1);
-    const p=readParams();
-    p[param]=v;
-    const r=solveCase(caseId,p);
-    const qp=r.q_point||{};
-    const tr=document.createElement('tr');
-    const note=(r.status==='VALID_SATURATION_Q_POINT')?'Q ใช้งานได้ในโมเดล':(r.message||'');
-    tr.innerHTML = `<td>${fmt(v,4)}</td><td>${qp.IDQ_mA!=null?fmt(qp.IDQ_mA,5):'-'}</td><td>${qp.VGSQ_V!=null?fmt(qp.VGSQ_V,5):'-'}</td><td>${qp.VDS_V!=null?fmt(qp.VDS_V,5):'-'}</td><td>${r.status}</td><td style="font-size:.8rem">${note}</td>`;
-    tbody.appendChild(tr);
+    const p = readParams(); p[param]=v;
+    const r = solveCase(caseId,p);
+    const qp = r.q_point || {};
+    const cls = r.status==='VALID_SATURATION_Q_POINT'?'valid':(r.status==='INPUT_INVALID'?'invalid':(r.status==='CUTOFF'?'cutoff':'warn'));
+    rows.push({x:v, idq:qp.IDQ_mA, vgs:qp.VGSQ_V, vds:qp.VDS_V, status:r.status, msg:r.message||'', cls});
+  }
+  let html='';
+  for(const row of rows){
+    const pillCls = row.cls==='valid'?'ok':(row.cls==='invalid'?'err':'warn');
+    const label = row.status.replaceAll('_',' ');
+    const note = row.cls==='valid' ? '' : esc(row.msg);
+    const f = v => (v!==null&&v!==undefined&&Number.isFinite(v))?fmt(v,5):'—';
+    html += `<tr><td><b>${fmt(row.x,4)}</b></td><td>${f(row.idq)}</td><td>${f(row.vgs)}</td><td>${f(row.vds)}</td><td><span class="pill ${pillCls}">${esc(label)}</span></td><td class="wrapcell">${note}</td></tr>`;
+  }
+  tbody.innerHTML = html;
+  drawSweepChart(rows, SWEEP_LABELS[param]||param);
+}
+function drawSweepChart(rows, xLabel){
+  const svg=byId('sweepChart'); if(!svg) return; svg.innerHTML='';
+  const finite=rows.filter(r=>Number.isFinite(r.x)&&Number.isFinite(r.idq));
+  if(rows.length<2||!finite.length) return;
+  const W=680,H=250,m={l:68,r:24,t:20,b:46};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  let xMin=Math.min(...rows.map(r=>r.x)), xMax=Math.max(...rows.map(r=>r.x));
+  if(!(xMax>xMin)){ xMin-=1; xMax+=1; }
+  const yMax=niceMax(Math.max(1,...finite.map(r=>r.idq*1.15)));
+  const X=x=>m.l+(x-xMin)/(xMax-xMin)*iw;
+  const Y=y=>m.t+ih-(y/(yMax||1))*ih;
+  svgEl('rect',{x:0,y:0,width:W,height:H,fill:'#ffffff'},svg);
+  svgEl('rect',{x:m.l,y:m.t,width:iw,height:ih,fill:'#fbfdff'},svg);
+  for(const t of ticksFor(xMin,xMax,6)){ const xx=X(t); if(xx<m.l-0.5||xx>m.l+iw+0.5) continue; line(xx,m.t,xx,m.t+ih,{stroke:'#eef2f7','stroke-width':1},svg); txt(xx,m.t+ih+18,fmt(t,3),{'font-size':11,'text-anchor':'middle',fill:'#64748b'},svg); }
+  for(const t of ticksFor(0,yMax,4)){ const yy=Y(t); line(m.l,yy,m.l+iw,yy,{stroke:'#eef2f7','stroke-width':1},svg); txt(m.l-9,yy+4,fmt(t,3),{'font-size':11,'text-anchor':'end',fill:'#64748b'},svg); }
+  line(m.l,m.t,m.l,m.t+ih,{stroke:'#94a3b8','stroke-width':1.3},svg);
+  line(m.l,m.t+ih,m.l+iw,m.t+ih,{stroke:'#94a3b8','stroke-width':1.3},svg);
+  txt(m.l+iw/2,m.t+ih+40,xLabel,{'font-size':12,'text-anchor':'middle',fill:'#334155','font-weight':700},svg);
+  txt(18,m.t+ih/2,'IDQ (mA)',{'font-size':12,'text-anchor':'middle',fill:'#334155','font-weight':700,transform:`rotate(-90 18 ${m.t+ih/2})`},svg);
+  const cur=readParams()[byId('sweepParam').value];
+  if(Number.isFinite(cur)&&cur>=xMin&&cur<=xMax){
+    const cx=X(cur);
+    line(cx,m.t,cx,m.t+ih,{stroke:'#64748b','stroke-width':1.2,'stroke-dasharray':'5 4'},svg);
+    const anchor = cx > m.l+iw*0.72 ? 'end' : 'start';
+    txt(cx+(anchor==='end'?-5:5),m.t+12,'ค่าปัจจุบัน',{'font-size':10.5,'text-anchor':anchor,fill:'#475569'},svg);
+  }
+  let seg=[];
+  const flush=()=>{ if(seg.length>1){ const d=seg.map((q,i)=>(i?'L':'M')+q[0].toFixed(2)+' '+q[1].toFixed(2)).join(' '); path(d,{stroke:'#0f766e','stroke-width':2.2,fill:'none','stroke-linejoin':'round'},svg); } seg=[]; };
+  for(const r of rows){
+    if(!Number.isFinite(r.x)||!Number.isFinite(r.idq)){ flush(); continue; }
+    seg.push([X(r.x),Y(r.idq)]);
+  }
+  flush();
+  const col={valid:'#0f766e',cutoff:'#d97706',warn:'#d97706',invalid:'#94a3b8'};
+  for(const r of rows){
+    if(!Number.isFinite(r.x)||!Number.isFinite(r.idq)) continue;
+    svgEl('circle',{cx:X(r.x),cy:Y(r.idq),r:4.2,fill:col[r.cls]||'#0f766e',stroke:'#ffffff','stroke-width':1.6},svg);
   }
 }
 
+/* ================= reference table ================= */
 function renderRefTable(){
   const tbody=byId('refTable').querySelector('tbody');
   tbody.innerHTML='';
   for(const row of REF_ROWS){
     const [id,name,vals,check,caseId]=row;
     const tr=document.createElement('tr');
-    tr.innerHTML = `<td><b>${id}</b></td><td>${name}</td><td class="mono" style="font-size:.8rem">${vals}</td><td>${check}</td><td><button class="btn2" data-case="${caseId}" style="padding:5px 10px;font-size:.8rem">โหลดค่า</button></td>`;
+    tr.innerHTML = `<td><b>${esc(id)}</b></td><td>${esc(name)}</td><td class="wrapcell" style="font-size:.78rem">${esc(vals)}</td><td class="wrapcell">${esc(check)}</td><td><button class="btn ghost sm" data-case="${esc(caseId)}" type="button">โหลด</button></td>`;
     tbody.appendChild(tr);
   }
   tbody.querySelectorAll('button[data-case]').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      const id=btn.getAttribute('data-case');
-      byId('caseSel').value=id;
-      renderInputs();
-      solveAndRender();
-    });
+    btn.addEventListener('click', ()=> selectCase(btn.getAttribute('data-case')));
   });
 }
 
+/* ================= wiring ================= */
 function solveAndRender(){
-  const caseId=byId('caseSel').value;
-  const p=readParams();
-  const r=solveCase(caseId,p);
+  const p = readParams();
+  const r = solveCase(currentCase, p);
   renderResult(r);
+  runSweep();
   return r;
 }
-
 function init(){
-  buildCaseSelect();
+  buildCaseButtons();
   renderRefTable();
-  renderInputs();
-  byId('caseSel').addEventListener('change', ()=>{ renderInputs(); solveAndRender(); });
-  byId('btnSolve').addEventListener('click', solveAndRender);
-  byId('btnPreset').addEventListener('click', ()=>{ loadPreset(byId('caseSel').value); solveAndRender(); });
-  byId('btnSweep').addEventListener('click', ()=>{ setSweepDefaults(); runSweep(); });
+  selectCase('EE02');
+  byId('btnPreset').addEventListener('click', ()=>{ loadPreset(currentCase); solveAndRender(); });
   byId('btnRunSweep').addEventListener('click', runSweep);
-  byId('sweepParam').addEventListener('change', setSweepDefaults);
-  // auto update on input
+  byId('sweepParam').addEventListener('change', ()=>{ setSweepDefaults(); runSweep(); });
+  byId('sweepN').addEventListener('change', runSweep);
+  byId('sweepMin').addEventListener('change', runSweep);
+  byId('sweepMax').addEventListener('change', runSweep);
   byId('inputsGrid').addEventListener('input', ()=>{ solveAndRender(); });
-  solveAndRender();
-  runSweep();
 }
 document.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
 </html>
-
-
-
