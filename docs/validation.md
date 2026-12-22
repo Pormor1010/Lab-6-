@@ -149,6 +149,18 @@ Input: EE02, VDD=6, RD=2, RS=1, IDSS=8, VP=-4
 - VT <= 0 หรือ K <= 0 สำหรับ e-MOSFET => INPUT_INVALID
 - JFET ที่ได้ VGS > 0 => เตือนว่าอยู่นอกขอบเขตโมเดลที่ใช้ (ไม่ยืนยัน)
 
+### 5.4 Cutoff consistency เมื่อมี RS หรือ Divider
+เมื่อ ID=0 จะได้ VS=0 จึงต้องมี VGS=VG เสมอ (ไม่ใช่รากทางคณิตศาสตร์ของสมการ ON ที่อยู่นอกช่วง)
+- กรณี Shockley (JFET/d-MOSFET): ถ้า VG <= VP ระบบรายงาน CUTOFF ทันทีด้วย IDQ=0, VGSQ=VG, VS=0, VD=VDD, VDS=VDD
+  - ตัวอย่าง EE04: VDD=15, RD=0.5, RS=0.5, IDSS=8, VP=-4, VG=-5 => CUTOFF, IDQ=0 mA, VGSQ=-5 V, VDSQ=15 V
+- กรณี e-MOSFET: ถ้า VG <= VT (Fixed/Divider) หรือ VDD <= VT (Drain Feedback) ระบบรายงาน CUTOFF ด้วย VGSQ=VG, IDQ=0 mA
+  - ตัวอย่าง EE08: VG=0.714 V <= VT=2 V => CUTOFF, IDQ=0 mA, VGSQ=0.7143 V, VDSQ=15 V
+- หาก VG > VP (หรือ VG > VT) แต่จุดตัด ON ไม่ผ่าน saturation ระบบจะรายงาน **OPERATING_REGION_NOT_SATURATED** จากจุดตัดจริง ไม่ไปเลือก CUTOFF จากรากปลอม
+  - ตัวอย่าง EE08: ปรับ RD=20 kΩ => IDQ=2 mA, VGSQ=4 V, VDSQ=-26 V พร้อมเตือนว่า Operating Region ไม่ผ่าน
+
+### 5.5 ผลตรวจสอบรอบสุดท้าย (24 กรณี)
+เทียบผลระหว่าง `src/fet_model.py` (Python) และ solver ใน `web/index.html` (JavaScript) ครบ EE01–EE09 + การปรับ RS, VDD, VG, R2, RD ทั้งกรณีปกติ/Cutoff/Region ไม่ผ่าน/Input Invalid ผล IDQ, VGSQ, VDSQ, VG, VS, VD และ Operating Status ตรงกันทุกกรณี ไม่มี JavaScript error และไม่มีค่า NaN บนหน้าเว็บ
+
 ---
 
 ## 6) สรุป

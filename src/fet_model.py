@@ -148,6 +148,11 @@ def solve_shockley_case(device: str, bias: str, params: Dict[str, float]) -> Dic
     else:
         return error_result(device, bias, params, "รูปแบบ Bias ไม่รองรับ (Input Invalid)")
 
+    # Cutoff with ID=0 => VS=0, VGS=VG, VD=VDD, VDS=VDD
+    if vg <= vp + 1e-9:
+        return make_candidate(device, bias, vdd, rd, rs, idss, vp, None, None,
+                              vg, r1, r2, vg, 0.0, 0.0, vdd, vdd)
+
     # Solve for VGS
     roots: List[float] = []
     if abs(rs) < 1e-12:
@@ -331,7 +336,6 @@ def pick_best_shockley(candidates: List[Dict[str, object]], device: str) -> Dict
         qp["VDS_V"] = c["inputs"]["VDD_V"]
         # keep VGSQ as-is (e.g. fixed VG). For self-bias cutoff, VGS would be 0V ideally; keep computed.
         c["q_point"] = qp
-        c["message"] = "Cutoff: " + c["message"]
         return c
 
     # input/other
@@ -366,6 +370,10 @@ def solve_emos_case(device: str, bias: str, params: Dict[str, float]) -> Dict[st
     # determine VG / relation
     if bias == BIAS_FIXED:
         vg = vg_fixed
+        if not math.isfinite(vg):
+            return error_result(device, bias, params, "VG ไม่ถูกต้อง (Input Invalid)")
+        if vg <= vt + 1e-9:
+            return make_candidate(device,bias,vdd,rd,rs,None,None,vt,k,vg,r1,r2,vg,0.0,0.0,vdd,vdd)
         # VGS = VG - ID*RS; if RS==0 simple
         if abs(rs) < 1e-12:
             vgs = vg
@@ -396,6 +404,8 @@ def solve_emos_case(device: str, bias: str, params: Dict[str, float]) -> Dict[st
 
     elif bias == BIAS_DIVIDER:
         vg = vdd * r2 / (r1 + r2)
+        if vg <= vt + 1e-9:
+            return make_candidate(device,bias,vdd,rd,rs,None,None,vt,k,vg,r1,r2,vg,0.0,0.0,vdd,vdd)
         if abs(rs) < 1e-12:
             vgs = vg
             idq = emos_id(vgs, vt, k)
@@ -457,6 +467,9 @@ def pick_best_emos(candidates: List[Dict[str, object]]) -> Dict[str, object]:
         # physical root for e-MOSFET is usually the one with VGS > VT and reasonable current
         valids.sort(key=lambda c: c["q_point"]["IDQ_mA"])
         return valids[0]
+    region = [c for c in candidates if c.get("status") == "OPERATING_REGION_NOT_SATURATED"]
+    if region:
+        return region[0]
     cutoffs = [c for c in candidates if c.get("status") == "CUTOFF"]
     if cutoffs:
         c = cutoffs[0].copy()
@@ -467,9 +480,6 @@ def pick_best_emos(candidates: List[Dict[str, object]]) -> Dict[str, object]:
         qp["VDS_V"] = c["inputs"]["VDD_V"]
         c["q_point"] = qp
         return c
-    region = [c for c in candidates if c.get("status") == "OPERATING_REGION_NOT_SATURATED"]
-    if region:
-        return region[0]
     return candidates[0]
 
 

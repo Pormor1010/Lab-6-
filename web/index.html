@@ -349,10 +349,10 @@ function pickBestShockley(candidates, device){
 function pickBestEmos(candidates){
   const valids=candidates.filter(c=>c.status==='VALID_SATURATION_Q_POINT').sort((a,b)=>a.q_point.IDQ_mA-b.q_point.IDQ_mA);
   if(valids.length) return valids[0];
-  const cutoffs=candidates.filter(c=>c.status==='CUTOFF');
-  if(cutoffs.length){ const c=JSON.parse(JSON.stringify(cutoffs[0])); c.q_point.IDQ_mA=0; c.q_point.VS_V=0; c.q_point.VD_V=c.inputs.vdd; c.q_point.VDS_V=c.inputs.vdd; return c; }
   const region=candidates.filter(c=>c.status==='OPERATING_REGION_NOT_SATURATED');
   if(region.length) return region[0];
+  const cutoffs=candidates.filter(c=>c.status==='CUTOFF');
+  if(cutoffs.length){ const c=JSON.parse(JSON.stringify(cutoffs[0])); c.q_point.IDQ_mA=0; c.q_point.VS_V=0; c.q_point.VD_V=c.inputs.vdd; c.q_point.VDS_V=c.inputs.vdd; return c; }
   return candidates[0] || {valid:false,status:'NO_PHYSICAL_ROOT',message:'ไม่มีคำตอบ',q_point:null,checks:{},inputs:{}};
 }
 function solveShockleyCase(caseId, p){
@@ -366,6 +366,11 @@ function solveShockleyCase(caseId, p){
   else if(bias==='self') vg = 0;
   else if(bias==='divider') vg = p.vdd * p.r2/(p.r1+p.r2);
   else return {case_id:caseId,case_label:c.label,device,bias,valid:false,status:'INPUT_INVALID',message:'Bias ไม่รองรับ',inputs:p,q_point:null,checks:{}};
+
+  // Cutoff: ID=0 => VS=0, VGS=VG, VD=VDD, VDS=VDD
+  if(vg <= p.vp + 1e-9){
+    const r=makeCandidate(device,bias,p,vg,vg,0); r.case_id=caseId; r.case_label=c.label; r.inputs={...p,VG_used_V:vg}; return r;
+  }
 
   let roots=[];
   if(Math.abs(p.rs) < 1e-12){ roots=[vg]; }
@@ -394,6 +399,7 @@ function solveEmosCase(caseId,p){
 
   if(bias==='fixed'){
     const vg=p.vg; if(!Number.isFinite(vg)) return {case_id:caseId,case_label:c.label,device,bias,valid:false,status:'INPUT_INVALID',message:'VG ต้องเป็นตัวเลข (Input Invalid)',inputs:p,q_point:null,checks:{}};
+    if(vg <= p.vt + 1e-9){ const r=makeCandidate(device,bias,p,vg,vg,0); r.case_id=caseId;r.case_label=c.label;r.inputs={...p,VG_used_V:vg}; return r; }
     if(Math.abs(p.rs) < 1e-12){
       const vgs=vg; const idq=emosId(vgs,p.vt,p.k); const r=makeCandidate(device,bias,p,vg,vgs,idq); r.case_id=caseId;r.case_label=c.label;r.inputs={...p,VG_used_V:vg}; return r;
     } else {
@@ -405,6 +411,7 @@ function solveEmosCase(caseId,p){
   }
   if(bias==='divider'){
     const vg = p.vdd*p.r2/(p.r1+p.r2);
+    if(vg <= p.vt + 1e-9){ const r=makeCandidate(device,bias,p,vg,vg,0); r.case_id=caseId;r.case_label=c.label;r.inputs={...p,VG_used_V:vg}; return r; }
     if(Math.abs(p.rs) < 1e-12){
       const vgs=vg; const idq=emosId(vgs,p.vt,p.k); const r=makeCandidate(device,bias,p,vg,vgs,idq); r.case_id=caseId;r.case_label=c.label;r.inputs={...p,VG_used_V:vg}; return r;
     }
