@@ -201,7 +201,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;padding:0 20px 40px
     <div class="card">
       <h3 class="sec-title"><span class="num">6</span>วงจรโดยย่อ (Schematic)</h3>
       <p class="sub">แผนภาพตาม topology ของเคสที่เลือก — ค่าที่แสดงเป็นค่าจาก input ปัจจุบัน</p>
-      <svg id="sch" class="plot" viewBox="0 0 620 360" role="img" aria-label="Circuit schematic"></svg>
+      <svg id="sch" class="plot" viewBox="0 0 640 400" role="img" aria-label="Circuit schematic"></svg>
     </div>
     <div class="card">
       <h3 class="sec-title"><span class="num">7</span>สมการและการคำนวณ</h3>
@@ -455,139 +455,150 @@ function drawSchematic(r){
   const svg=byId('sch'); svg.innerHTML='';
   const c=CASES[r.case_id]; if(!c) return;
   const p=r.inputs||{}; const qp=r.q_point||{};
-  const W=620,H=360;
+  const W=640,H=400;
+  const INK='#26495f', MUTED='#64748b', TEAL='#0b5f58';
   svgEl('rect',{x:0,y:0,width:W,height:H,fill:'#fbfdff'},svg);
-  // layout
-  const xD=360, yTop=50, yBot=310, yG=180;
-  const xG=170;
-  // VDD rail
-  line(xD,yTop,xD,yTop+20,{},svg); line(340,yTop,380,yTop,{'stroke-width':2},svg);
-  txt(385,yTop+5,'VDD='+fmt(p.vdd)+' V',{'font-weight':700},svg);
-  // RD
-  const rdTop=yTop+20, rdBot=rdTop+55;
-  line(xD,rdTop,xD,rdBot-20,{},svg);
-  svgEl('rect',{x:xD-10,y:rdBot-20,width:20,height:45,fill:'#fff',stroke:'#26495f','stroke-width':2},svg);
-  line(xD,rdBot+25,xD,rdBot+45,{},svg);
-  txt(xD+18,rdBot+8,'RD='+fmt(p.rd)+' kΩ',{},svg);
-  // Drain node
-  const yD=rdBot+45;
-  line(xD,yD,xD,yD+15,{},svg);
-  // Device
-  const devTop=yD+15, devBot=devTop+80;
-  // drain to channel top
-  line(xD,devTop,xD,devTop+10,{},svg);
-  // source from channel bottom
-  line(xD,devBot-10,xD,devBot,{},svg);
-  // channel
-  line(xD-12,devTop+10,xD-12,devBot-10,{'stroke-width':3},svg);
-  // drain/source leads to channel
-  line(xD,devTop+10,xD-12,devTop+15,{},svg);
-  line(xD,devBot-10,xD-12,devBot-15,{},svg);
-  // gate
-  line(xG,yG,xD-30,yG,{},svg);
-  if(c.device==='jfet'){
-    // JFET gate arrow points toward channel for N-channel
-    path(`M ${xD-30} ${yG} L ${xD-18} ${yG-6} M ${xD-30} ${yG} L ${xD-18} ${yG+6} M ${xD-18} ${yG} L ${xD-12} ${yG}`,{},svg);
-    txt(xD+18,devTop+45,'N-JFET',{'font-weight':700,fill:'#103658'},svg);
+
+  // ---- layout grid --------------------------------------------------------
+  const xD=400, xG=170, yTop=44, yD=160, devTop=180, devBot=266, yG=222, yBot=338;
+  const yMid=(devTop+devBot)/2;            // 223
+  const xC=xD-14;                          // channel bar x = 386
+  const isJFET=c.device==='jfet';
+  const isEmos=c.device==='emos';
+
+  // ---- drawing helpers ----------------------------------------------------
+  const wire=(x1,y1,x2,y2,extra={})=>line(x1,y1,x2,y2,{stroke:INK,'stroke-width':2,...extra},svg);
+  const resV=(x,y1,y2)=>{ svgEl('rect',{x:x-11,y:y1,width:22,height:y2-y1,fill:'#ffffff',stroke:INK,'stroke-width':2},svg); };
+  const gnd=(x,y,label)=>{
+    wire(x-20,y,x+20,y); wire(x-12,y+6,x+12,y+6); wire(x-5,y+12,x+5,y+12);
+    if(label) txt(x+24,y+5,'GND',{'font-size':11,fill:MUTED},svg);
+  };
+  const rsFinite=Number.isFinite(p.rs);
+  const hasRS=rsFinite && p.rs>1e-4;
+
+  // ---- VDD rail -----------------------------------------------------------
+  if(c.bias==='divider') wire(xG,yTop,xD+30,yTop);
+  else wire(xD-30,yTop,xD+30,yTop);
+  txt(xD+38,yTop+5,'VDD='+fmt(p.vdd)+' V',{'font-weight':700,'font-size':12},svg);
+  wire(xD,yTop,xD,64);
+
+  // ---- RD -----------------------------------------------------------------
+  resV(xD,64,110);
+  wire(xD,110,xD,yD);
+  txt(xD+18,92,'RD='+fmt(p.rd)+' kΩ',{'font-size':12},svg);
+
+  // ---- drain node ---------------------------------------------------------
+  wire(xD,yD,xD,devTop);
+
+  // ---- device symbol ------------------------------------------------------
+  if(isJFET || !isEmos){
+    wire(xC,devTop+10,xC,devBot-10,{'stroke-width':3.5});   // solid channel
   } else {
-    // MOSFET: gate separated, oxide gap
-    line(xD-22,devTop+18,xD-22,devBot-18,{'stroke-width':3},svg); // gate plate
-    line(xD-30,yG,xD-22,yG,{},svg); // gate lead to plate
-    // channel segments (enhancement broken, depletion solid-ish) - show broken for eMOS, solid for dMOS
-    if(c.device==='emos'){
-      line(xD-12,devTop+18,xD-12,devTop+30,{'stroke-width':3},svg);
-      line(xD-12,devTop+38,xD-12,devBot-38,{'stroke-width':3},svg);
-      line(xD-12,devBot-30,xD-12,devBot-18,{'stroke-width':3},svg);
-      // body/source arrow inward for NMOS
-      path(`M ${xD-12} ${devBot-38} L ${xD-24} ${devBot-38} L ${xD-24} ${devTop+45} L ${xD-12} ${devTop+45}`,{'stroke-width':1.5},svg);
-      path(`M ${xD-20} ${devBot-44} L ${xD-12} ${devBot-38} L ${xD-20} ${devBot-32}`,{'stroke-width':1.5},svg);
-      txt(xD+18,devTop+35,'N-ch',{'font-weight':700,fill:'#103658'},svg);
-      txt(xD+18,devTop+50,'e-MOSFET',{'font-weight':700,fill:'#103658'},svg);
-    } else {
-      line(xD-12,devTop+18,xD-12,devBot-18,{'stroke-width':3},svg); // solid channel
-      path(`M ${xD-12} ${devBot-38} L ${xD-24} ${devBot-38} L ${xD-24} ${devTop+45} L ${xD-12} ${devTop+45}`,{'stroke-width':1.5},svg);
-      path(`M ${xD-20} ${devBot-44} L ${xD-12} ${devBot-38} L ${xD-20} ${devBot-32}`,{'stroke-width':1.5},svg);
-      txt(xD+18,devTop+35,'N-ch',{'font-weight':700,fill:'#103658'},svg);
-      txt(xD+18,devTop+50,'d-MOSFET',{'font-weight':700,fill:'#103658'},svg);
-    }
+    wire(xC,devTop+10,xC,devTop+28,{'stroke-width':3.5});   // e-MOSFET: broken channel
+    wire(xC,devTop+34,xC,devBot-34,{'stroke-width':3.5});
+    wire(xC,devBot-28,xC,devBot-10,{'stroke-width':3.5});
   }
+  // drain & source leads onto the channel
+  wire(xD,devTop,xC,devTop+10);
+  wire(xC,devBot-10,xD,devBot);
+  svgEl('circle',{cx:xD,cy:devBot,r:2.6,fill:INK},svg);
+
+  if(isJFET){
+    // gate lead + arrow pointing INTO the channel (N-channel JFET)
+    wire(xG,yG,xC-15,yG);
+    svgEl('path',{d:`M ${xC-1} ${yG} L ${xC-15} ${yG-5.5} L ${xC-15} ${yG+5.5} Z`,fill:INK,stroke:INK,'stroke-width':1,'stroke-linejoin':'round'},svg);
+    txt(xD+18,yMid+4,'N-JFET',{'font-weight':700,fill:'#103658','font-size':12.5},svg);
+  } else {
+    // MOSFET: gate plate separated from channel by an oxide gap; lead lands on the plate
+    const xP=xC-11;                       // gate plate x = 375
+    wire(xP,devTop+16,xP,devBot-16,{'stroke-width':3});
+    wire(xG,yG,xP,yG);
+    // body tied to source, arrow pointing toward the channel (N-channel)
+    wire(xC,yMid,xD,yMid);
+    wire(xD,yMid,xD,devBot);
+    svgEl('path',{d:`M ${xC+1} ${yMid} L ${xC+11} ${yMid-5.5} L ${xC+11} ${yMid+5.5} Z`,fill:INK,stroke:INK,'stroke-width':1,'stroke-linejoin':'round'},svg);
+    txt(xD+18,yMid-2,'N-ch',{'font-weight':700,fill:'#103658','font-size':12.5},svg);
+    txt(xD+18,yMid+14,(isEmos?'e-MOSFET':'d-MOSFET'),{'font-weight':700,fill:'#103658','font-size':12.5},svg);
+  }
+
   // terminal labels
-  txt(xD+5,devTop+8,'D',{'font-size':11,'font-weight':700},svg);
-  txt(xD+5,devBot+2,'S',{'font-size':11,'font-weight':700},svg);
-  txt(xG+5,yG-8,'G',{'font-size':11,'font-weight':700},svg);
+  txt(xD+7,yD+14,'D',{'font-size':11,'font-weight':700},svg);
+  txt(xD+7,devBot-4,'S',{'font-size':11,'font-weight':700},svg);
+  txt(xG+6,yG-8,'G',{'font-size':11,'font-weight':700},svg);
 
-  // Source / RS
-  const yS=devBot;
-  if((p.rs||0) > 0.0001){
-    line(xD,yS,xD,yS+20,{},svg);
-    svgEl('rect',{x:xD-10,y:yS+20,width:20,height:45,fill:'#fff',stroke:'#26495f','stroke-width':2},svg);
-    line(xD,yS+65,xD,yBot,{},svg);
-    txt(xD+18,yS+47,'RS='+fmt(p.rs)+' kΩ',{},svg);
+  // ---- source network -----------------------------------------------------
+  if(hasRS){
+    wire(xD,devBot,xD,286);
+    resV(xD,286,326);
+    wire(xD,326,xD,yBot);
+    txt(xD+18,310,'RS='+fmt(p.rs)+' kΩ',{'font-size':12},svg);
   } else {
-    line(xD,yS,xD,yBot,{},svg);
-    txt(xD+18,yS+20,'RS=0',{},svg);
+    wire(xD,devBot,xD,yBot);
+    txt(xD+18,304,'RS='+(rsFinite?'0':'—'),{'font-size':12},svg);
   }
-  // Ground
-  line(xD-20,yBot,xD+20,yBot,{},svg); line(xD-12,yBot+6,xD+12,yBot+6,{},svg); line(xD-5,yBot+12,xD+5,yBot+12,{},svg);
-  txt(xD+25,yBot+5,'GND',{'font-size':11,fill:'#486275'},svg);
+  gnd(xD,yBot,'GND');
 
-  // Gate network
+  // ---- gate network -------------------------------------------------------
   if(c.bias==='fixed'){
-    // VG source to gate via RG
-    line(xG,yG,xG,yG+30,{},svg);
-    svgEl('rect',{x:xG-10,y:yG+30,width:20,height:45,fill:'#fff',stroke:'#26495f','stroke-width':2},svg);
-    line(xG,yG+75,xG,yG+95,{},svg);
-    // DC source symbol
-    line(xG-18,yG+95,xG+18,yG+95,{},svg); line(xG-10,yG+102,xG+10,yG+102,{},svg);
-    txt(xG-35,yG+92,'+ ',{'font-size':11},svg);
-    line(xG,yG+102,xG,yBot,{},svg); line(xG-15,yBot,xG+15,yBot,{},svg); line(xG-8,yBot+6,xG+8,yBot+6,{},svg);
-    txt(xG+18,yG+57,'RG='+fmt(p.rg||1000)+' kΩ',{},svg);
-    txt(xG-55,yG+100,'VG='+fmt(p.vg)+' V',{'font-weight':700,fill:'#0b5f58'},svg);
+    wire(xG,yG,xG,246);
+    resV(xG,246,292);
+    wire(xG,292,xG,314);
+    // battery: long plate = +, short thick plate = − ; flipped when VG < 0
+    const neg = Number.isFinite(p.vg) && p.vg < 0;
+    if(neg){
+      wire(xG-9,314,xG+9,314,{'stroke-width':4});
+      wire(xG-17,328,xG+17,328);
+      txt(xG+26,318,'−',{'font-size':13,'font-weight':700,'text-anchor':'middle'},svg);
+      txt(xG+26,332,'+',{'font-size':13,'font-weight':700,'text-anchor':'middle'},svg);
+    } else {
+      wire(xG-17,314,xG+17,314);
+      wire(xG-9,328,xG+9,328,{'stroke-width':4});
+      txt(xG+26,318,'+',{'font-size':13,'font-weight':700,'text-anchor':'middle'},svg);
+      txt(xG+26,332,'−',{'font-size':13,'font-weight':700,'text-anchor':'middle'},svg);
+    }
+    wire(xG,328,xG,yBot);
+    gnd(xG,yBot,'');
+    txt(xG+18,273,'RG='+fmt(p.rg)+' kΩ',{'font-size':12},svg);
+    txt(xG-24,326,'VG='+fmt(p.vg)+' V',{'font-weight':700,fill:TEAL,'font-size':12,'text-anchor':'end'},svg);
   } else if(c.bias==='self'){
-    // RG from gate down to ground
-    line(xG,yG,xG,yG+30,{},svg);
-    svgEl('rect',{x:xG-10,y:yG+30,width:20,height:50,fill:'#fff',stroke:'#26495f','stroke-width':2},svg);
-    line(xG,yG+80,xG,yBot,{},svg);
-    line(xG-15,yBot,xG+15,yBot,{},svg); line(xG-8,yBot+6,xG+8,yBot+6,{},svg);
-    txt(xG+18,yG+60,'RG='+fmt(p.rg||1000)+' kΩ',{},svg);
-    txt(xG-45,yG-15,'VG≈0 V',{'fill':'#486275'},svg);
+    wire(xG,yG,xG,246);
+    resV(xG,246,292);
+    wire(xG,292,xG,yBot);
+    gnd(xG,yBot,'');
+    txt(xG+18,273,'RG='+fmt(p.rg)+' kΩ',{'font-size':12},svg);
+    txt(xG-14,yG+4,'VG≈0 V',{'font-size':11.5,fill:MUTED,'text-anchor':'end'},svg);
   } else if(c.bias==='divider'){
-    // R1 from VDD to gate node
-    line(xG,yTop,xD,yTop,{'stroke-dasharray':'0'},svg); // top rail extension
-    line(xG,yTop,xG,yTop+20,{},svg);
-    svgEl('rect',{x:xG-10,y:yTop+20,width:20,height:50,fill:'#fff',stroke:'#26495f','stroke-width':2},svg);
-    line(xG,yTop+70,xG,yG,{},svg);
-    // R2 from gate node to ground
-    line(xG,yG,xG,yG+20,{},svg);
-    svgEl('rect',{x:xG-10,y:yG+20,width:20,height:50,fill:'#fff',stroke:'#26495f','stroke-width':2},svg);
-    line(xG,yG+70,xG,yBot,{},svg);
-    line(xG-15,yBot,xG+15,yBot,{},svg); line(xG-8,yBot+6,xG+8,yBot+6,{},svg);
-    txt(xG-72,yTop+50,'R1='+fmt(p.r1)+' kΩ',{},svg);
-    txt(xG-72,yG+50,'R2='+fmt(p.r2)+' kΩ',{},svg);
-    txt(xG-55,yG-10,'VG='+fmt(qp.VG_V)+' V',{'font-weight':700,fill:'#0b5f58'},svg);
-    // node dot
-    svgEl('circle',{cx:xG,cy:yG,r:3,fill:'#26495f'},svg);
+    wire(xG,yTop,xG,64);
+    resV(xG,64,110);
+    wire(xG,110,xG,yG);
+    wire(xG,yG,xG,246);
+    resV(xG,246,292);
+    wire(xG,292,xG,yBot);
+    gnd(xG,yBot,'');
+    svgEl('circle',{cx:xG,cy:yG,r:3.2,fill:INK},svg);
+    txt(xG-18,92,'R1='+fmt(p.r1)+' kΩ',{'font-size':12,'text-anchor':'end'},svg);
+    txt(xG-18,274,'R2='+fmt(p.r2)+' kΩ',{'font-size':12,'text-anchor':'end'},svg);
+    txt(xG-18,yG-12,'VG='+fmt(qp.VG_V)+' V',{'font-weight':700,fill:TEAL,'font-size':12,'text-anchor':'end'},svg);
   } else if(c.bias==='feedback'){
-    // RG from drain node up-left to gate
-    const yDn=yD;
-    line(xG,yG,xG,yG-70,{},svg);
-    line(xG,yG-70,xD-70,yG-70,{},svg);
-    line(xD-70,yG-70,xD-70,yDn,{},svg);
-    // RG resistor on vertical segment
-    svgEl('rect',{x:xG-10,y:yG-55,width:20,height:45,fill:'#fff',stroke:'#26495f','stroke-width':2},svg);
-    // connect to drain
-    line(xD-70,yDn,xD,yDn,{},svg);
-    txt(xG-82,yG-28,'RG='+fmt(p.rg||10000)+' kΩ',{},svg);
-    txt(xD-120,yDn-10,'VG≈VD',{'fill':'#486275'},svg);
-    svgEl('circle',{cx:xD,cy:yDn,r:3,fill:'#26495f'},svg);
+    // RG from gate up, across, and down to the drain node
+    wire(xG,yG,xG,192);
+    resV(xG,146,192);
+    wire(xG,146,xG,118);
+    wire(xG,118,290,118);
+    wire(290,118,290,yD);
+    wire(290,yD,xD,yD);
+    svgEl('circle',{cx:xD,cy:yD,r:3.2,fill:INK},svg);
+    txt(xG+18,173,'RG='+fmt(p.rg)+' kΩ',{'font-size':12},svg);
+    txt(xG+18,138,'VG≈VD',{'font-size':11.5,fill:MUTED},svg);
   }
 
-  // Q-point annotation
-  const ann = qp.IDQ_mA!=null ? `Q: IDQ=${fmt(qp.IDQ_mA,4)} mA, VGSQ=${fmt(qp.VGSQ_V,4)} V, VDSQ=${fmt(qp.VDS_V,4)} V` : 'Q: -';
-  svgEl('rect',{x:10,y:H-34,width:600,height:26,rx:6,fill:'#f3f8fb',stroke:'#d7e5ee'},svg);
-  txt(18,H-16,ann,{'font-size':12,'font-weight':700,fill:'#103658'},svg);
+  // ---- Q-point annotation -------------------------------------------------
+  const ann = (qp.IDQ_mA!=null && Number.isFinite(qp.IDQ_mA))
+    ? `Q: IDQ=${fmt(qp.IDQ_mA,4)} mA, VGSQ=${fmt(qp.VGSQ_V,4)} V, VDSQ=${fmt(qp.VDS_V,4)} V`
+    : 'Q: — (ตรวจสอบค่าอินพุต)';
+  svgEl('rect',{x:10,y:H-36,width:W-20,height:28,rx:6,fill:'#f3f8fb',stroke:'#d7e5ee'},svg);
+  txt(20,H-18,ann,{'font-size':12,'font-weight':700,fill:'#103658'},svg);
 }
-
 
 /* ================= UI: helpers & state ================= */
 const DEVICE_NAME = {jfet:'N-JFET', dmos:'d-MOSFET', emos:'e-MOSFET'};
@@ -726,7 +737,7 @@ function renderEquations(r){
     ? 'Device (Shockley): ID = IDSS · (1 − VGS/VP)²'
     : 'Device (e-MOSFET): ID = K · (VGS − VT)²  เมื่อ VGS > VT · Cutoff เมื่อ VGS ≤ VT';
   let biasEq = '';
-  if(c.bias==='fixed') biasEq = 'Bias: VGS = VG (source grounded, RS อาจเป็น 0)';
+  if(c.bias==='fixed') biasEq = 'Bias: VG ถูกกำหนดจากแหล่งจ่ายที่ gate (ผ่าน RG, IG≈0) ⇒ VGS = VG − ID·RS (ถ้า RS = 0 ⇒ VGS = VG)';
   if(c.bias==='self') biasEq = 'Bias: VG ≈ 0, VS = ID·RS, VGS = VG − VS = −ID·RS';
   if(c.bias==='divider') biasEq = 'Bias: VG = VDD·R2/(R1+R2), VS = ID·RS, VGS = VG − ID·RS';
   if(c.bias==='feedback') biasEq = 'Bias (drain-to-gate feedback): IG ≈ 0 ⇒ VG = VD, VS = ID·RS, VGS = VG − VS = VDD − ID·(RD+RS)';
